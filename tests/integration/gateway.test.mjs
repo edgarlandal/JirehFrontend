@@ -193,6 +193,14 @@ test("cross-origin mutations and unsupported proxy paths are rejected", async ()
     (await fetch(`${origin}/api/crm/admin`, { method: "POST" })).status,
     404,
   );
+  assert.equal(
+    (
+      await fetch(`${origin}/api/crm/customers/${id}/archive`, {
+        method: "POST",
+      })
+    ).status,
+    404,
+  );
 });
 
 test("registration sends the four expected fields without creating a session", async () => {

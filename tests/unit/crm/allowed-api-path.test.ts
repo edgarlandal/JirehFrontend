@@ -1,24 +1,72 @@
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
+import { httpCrmRepository as crm } from "@/features/crm/infrastructure/http-crm-repository";
 import { isAllowedApiPath } from "@/modules/crm/application/allowed-api-path";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
+afterEach(() => vi.unstubAllGlobals());
+
 test.each([
-  ["/customers", "POST"],
-  [`/tickets/${id}`, "PATCH"],
-  [`/customers/${id}/archive`, "POST"],
-  ["/admin", "GET"],
-])("gateway allows %s %s", (path, method) => {
-  expect(isAllowedApiPath(path, method)).toBe(true);
+  ["/customers", ["GET", "POST"]],
+  [`/customers/${id}`, ["GET", "PATCH"]],
+  ["/interactions", ["GET", "POST"]],
+  [`/interactions/${id}`, []],
+  ["/appointments", ["GET", "POST"]],
+  [`/appointments/${id}`, ["PATCH"]],
+  ["/tickets", ["GET", "POST"]],
+  [`/tickets/${id}`, ["GET", "PATCH"]],
+  ["/ticket-comments", ["GET", "POST"]],
+  [`/ticket-comments/${id}`, []],
+  ["/admin", ["GET"]],
+  [`/admin/${id}`, []],
+])("gateway allows only the operations in use on %s", (path, allowed) => {
+  const methods = ["GET", "POST", "PATCH", "PUT", "DELETE"];
+  expect(methods.filter((method) => isAllowedApiPath(path, method))).toEqual(allowed);
 });
 
 test.each([
-  ["/admin", "POST"],
   ["/auth/register", "POST"],
-  ["/users/me", "DELETE"],
-  [`/tickets/${id}`, "DELETE"],
+  ["/users/me", "GET"],
+  ["/contacts", "GET"],
+  [`/customers/${id}/archive`, "POST"],
+  ["/customers/not-a-uuid", "GET"],
+  ["/customers/", "GET"],
   ["/customers/../auth/login", "POST"],
   ["//evil.example", "GET"],
+  ["/constructor", "GET"],
+  ["/__proto__", "GET"],
 ])("gateway rejects %s %s", (path, method) => {
   expect(isAllowedApiPath(path, method)).toBe(false);
+});
+
+// Fails when a screen gains an operation that the gateway does not allow.
+test("gateway allows every operation the screens use", async () => {
+  const fetchMock = vi.fn<typeof fetch>(async () => Response.json({}));
+  vi.stubGlobal("fetch", fetchMock);
+  const args: { [K in keyof typeof crm]: Parameters<(typeof crm)[K]> } = {
+    customers: ["limit=20"],
+    customer: [id],
+    createCustomer: [{} as never],
+    updateCustomer: [id, {}],
+    interactions: [id, 0],
+    createInteraction: [{} as never],
+    appointments: [id, 0],
+    createAppointment: [{} as never],
+    updateAppointment: [id, "COMPLETED"],
+    tickets: [id, 0],
+    ticket: [id],
+    createTicket: [{} as never],
+    updateTicket: [id, "RESOLVED"],
+    comments: [id, 0],
+    createComment: [id, "Nota"],
+    users: [0],
+  };
+  for (const [name, values] of Object.entries(args))
+    await (crm[name as keyof typeof crm] as (...input: unknown[]) => Promise<unknown>)(...values);
+
+  const rejected = fetchMock.mock.calls
+    .map(([url, init]) => [new URL(String(url), "http://app.test").pathname.replace("/api/crm", ""), init?.method ?? "GET"] as const)
+    .filter(([path, method]) => !isAllowedApiPath(path, method));
+  expect(fetchMock).toHaveBeenCalledTimes(Object.keys(args).length);
+  expect(rejected).toEqual([]);
 });

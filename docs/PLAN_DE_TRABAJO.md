@@ -15,10 +15,10 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 | Estados y textos | Parcial | Falta poder recargar tras un conflicto (H8) |
 | Accesibilidad | Parcial | El foco se pierde al abrir y cerrar formularios (H7) |
 | TypeScript | Parcial | Seis conversiones `as` sobre datos de formularios (H9) |
-| React y Next.js | Parcial | Archivos de servidor sin `server-only` (H6) |
+| React y Next.js | Cumple desde la etapa 3 | H6 resuelto |
 | Rendimiento | Cumple | Listados paginados y sin una petición por fila |
 | Seguridad de sesión | Cumple | Cookies `HttpOnly`, control de origen y bloqueo entre pestañas |
-| Gateway | Parcial | Permite métodos que nadie usa (H5) |
+| Gateway | Cumple desde la etapa 3 | H5 resuelto |
 | Pruebas | Cumple desde la etapa 1 | H4 resuelto |
 | Documentación | **No cumple** | `SETUP.md` y `README.md` desfasados (H10) |
 
@@ -110,7 +110,7 @@ test: restore session, redirect and gateway coverage
 - Document which suites protect each flow.
 ```
 
-### Etapa 2. Una sola fuente de datos — lista para revisar
+### Etapa 2. Una sola fuente de datos — subida, pendiente de integrar en `main`
 
 **Rama:** `refactor/remove-unused-drizzle-stack` · **Resuelve:** H1 y parte de H10 y H11 · **Requiere:** D1
 
@@ -132,7 +132,7 @@ refactor: remove unused Drizzle persistence from the frontend
 - Uninstall the PostgreSQL and Drizzle packages.
 ```
 
-### Etapa 3. Gateway con el mínimo privilegio
+### Etapa 3. Gateway con el mínimo privilegio — lista para revisar
 
 **Rama:** `fix/gateway-least-privilege` · **Resuelve:** H5 y H6
 
