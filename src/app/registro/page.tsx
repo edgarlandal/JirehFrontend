@@ -1,4 +1,4 @@
-import { AuthLayout, RegisterForm, safeReturnPath } from "@/modules/auth";
+import { AuthLayout, RegisterForm, safeReturnPath } from "@/modules/auth/client";
 
 export const metadata = { title: "Crear cuenta" };
 

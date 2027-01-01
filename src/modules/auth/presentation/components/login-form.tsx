@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PasswordInput } from "@/components/ui/password-input";
-import { useGuestRedirect } from "./use-guest-redirect";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { Notice } from "@/components/ui/feedback";
-import { publicRequest } from "@/lib/api/client";
-import { safeReturnPath } from "../domain/redirect";
 import { useMutation } from "@/hooks/use-mutation";
+import { safeReturnPath } from "../../domain/redirect";
+import { useAuth } from "../hooks/use-auth";
+import { useGuestRedirect } from "../hooks/use-guest-redirect";
 
 export function LoginForm({
   next,
@@ -24,15 +24,16 @@ export function LoginForm({
   registered: boolean;
 }) {
   const router = useRouter();
+  const { signIn } = useAuth();
   const { run, pending, error } = useMutation();
   useGuestRedirect(next);
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     void run(async () => {
-      await publicRequest("/api/auth/login", {
-        email: data.get("email"),
-        password: data.get("password"),
+      await signIn({
+        email: String(data.get("email") ?? ""),
+        password: String(data.get("password") ?? ""),
       });
       router.replace(safeReturnPath(next));
       router.refresh();

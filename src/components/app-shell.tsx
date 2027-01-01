@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { Users, LogOut } from "lucide-react";
-import { useSession } from "@/features/auth/session-provider";
-import { publicRequest, withSessionLock } from "@/lib/api/client";
+import { useAuth, useSession } from "@/modules/auth/client";
 import { useMutation } from "@/hooks/use-mutation";
 import { Brand } from "./ui/brand";
 import { Button } from "./ui/button";
@@ -11,19 +10,13 @@ import { Notice } from "./ui/feedback";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const user = useSession();
+  const { signOut } = useAuth();
   const { run, pending, error } = useMutation();
   function logout() {
-    void run(() =>
-      withSessionLock(async () => {
-        const result = await publicRequest<{ revoked: boolean }>(
-          "/api/auth/logout",
-          {},
-        );
-        window.location.replace(
-          result.revoked ? "/login" : "/login?logout=local",
-        );
-      }),
-    );
+    void run(async () => {
+      const { revoked } = await signOut();
+      window.location.replace(revoked ? "/login" : "/login?logout=local");
+    });
   }
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[232px_1fr]">

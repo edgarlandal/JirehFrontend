@@ -1,5 +1,7 @@
 "use client";
 
+import { AuthProvider, authUseCases } from "@/modules/auth/client";
+
 export function Providers({ children }: Readonly<{ children: React.ReactNode }>) {
-  return children;
+  return <AuthProvider value={authUseCases}>{children}</AuthProvider>;
 }

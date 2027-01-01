@@ -2,17 +2,18 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { safeReturnPath } from "../domain/redirect";
+import { safeReturnPath } from "../../domain/redirect";
+import { useAuth } from "./use-auth";
 
 export function useGuestRedirect(next: string) {
   const router = useRouter();
+  const { hasActiveSession } = useAuth();
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/auth/session", { signal: controller.signal, cache: "no-store" })
-      .then((response) => {
-        if (response.ok) router.replace(safeReturnPath(next));
-      })
-      .catch(() => {});
+    void hasActiveSession(controller.signal).then((active) => {
+      if (active && !controller.signal.aborted)
+        router.replace(safeReturnPath(next));
+    });
     return () => controller.abort();
-  }, [next, router]);
+  }, [hasActiveSession, next, router]);
 }

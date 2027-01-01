@@ -17,6 +17,7 @@ module.exports = {
       { type: "shared-ui", pattern: "src/shared/ui/**" },
       { type: "shared-lib", pattern: "src/shared/lib/**" },
       { type: "app", pattern: "src/app/**" },
+      { type: "components", pattern: "src/components/**" },
     ],
   },
   rules: {
@@ -67,12 +68,12 @@ module.exports = {
         {
           from: { element: { types: ["crm-domain", "crm-application", "crm-infrastructure", "crm-presentation"] } },
           disallow: [{ to: { element: { types: ["auth-domain", "auth-application", "auth-infrastructure", "auth-presentation"] } } }],
-          message: "Use another module's public index instead of its internal files.",
+          message: "Use another module's index.ts or client.ts instead of its internal files.",
         },
         {
           from: { element: { types: ["auth-domain", "auth-application", "auth-infrastructure", "auth-presentation"] } },
           disallow: [{ to: { element: { types: ["crm-domain", "crm-application", "crm-infrastructure", "crm-presentation"] } } }],
-          message: "Use another module's public index instead of its internal files.",
+          message: "Use another module's index.ts or client.ts instead of its internal files.",
         },
         {
           from: { element: { type: "shared-domain" } },
@@ -80,9 +81,9 @@ module.exports = {
           message: "Shared domain cannot depend on business modules or app delivery.",
         },
         {
-          from: { element: { type: "app" } },
+          from: { element: { types: ["app", "components"] } },
           disallow: [{ to: { element: { types: ["crm-domain", "crm-application", "crm-infrastructure", "crm-presentation", "auth-domain", "auth-application", "auth-infrastructure", "auth-presentation"] } } }],
-          message: "App delivery code may only import public module entry points.",
+          message: "Import a module through its index.ts (server) or client.ts (browser).",
         },
       ],
     }],
@@ -93,6 +94,19 @@ module.exports = {
       rules: {
         "no-restricted-imports": ["error", {
           patterns: ["next", "next/*", "react", "react/*", "zod", "zod/*"],
+        }],
+      },
+    },
+    {
+      files: ["src/modules/*/presentation/**", "src/components/**", "src/hooks/**"],
+      rules: {
+        "no-restricted-globals": ["error", { name: "fetch", message: "Call a use case instead." }],
+        "no-restricted-imports": ["error", {
+          paths: [{
+            name: "@/lib/api/client",
+            importNames: ["request", "publicRequest", "withSessionLock"],
+            message: "Call a use case instead.",
+          }],
         }],
       },
     },

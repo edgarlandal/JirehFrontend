@@ -10,7 +10,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
-import { useSession } from "@/features/auth/session-provider";
+import { useSession } from "@/modules/auth/client";
 import { AssigneeField } from "./assignee-field";
 import { crm } from "./";
 import { appointmentStatuses, formatDate } from "./labels";

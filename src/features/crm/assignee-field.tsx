@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback } from "react";
-import { useSession } from "@/features/auth/session-provider";
+import { useSession } from "@/modules/auth/client";
 import { useResource } from "@/hooks/use-resource";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";

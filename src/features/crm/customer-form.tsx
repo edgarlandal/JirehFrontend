@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useSession } from "@/features/auth/session-provider";
+import { useSession } from "@/modules/auth/client";
 import { useMutation } from "@/hooks/use-mutation";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";

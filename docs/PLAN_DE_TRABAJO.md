@@ -9,7 +9,7 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 | Sección de AGENTS.md | Estado | Motivo principal |
 | --- | --- | --- |
 | Tecnologías y peticiones HTTP | Cumple desde la etapa 2 | Drizzle y `pg` eliminados |
-| Clean Architecture y estructura | **No cumple** | Ver H1, H2 y H3 |
+| Clean Architecture y estructura | **No cumple** | Falta H2; H1 y H3 resueltos |
 | Límites entre módulos | Parcial | Los archivos puente importan carpetas internas |
 | shadcn/ui y Tailwind | Cumple | Solo el código sin uso emplea colores ajenos a la marca |
 | Estados y textos | Parcial | Falta poder recargar tras un conflicto (H8) |
@@ -65,7 +65,7 @@ Si el cambio final difiere de lo previsto, el mensaje se ajusta antes de pedir t
 | # | Decisión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
 | D1 (**aprobada**) | ¿Se elimina la versión del CRM con Drizzle y PostgreSQL en el frontend? | Sí. FastAPI ya es dueño de esos datos; mantener dos fuentes invita a fugas y datos distintos. Git conserva el código. La base local no se toca | Etapa 2 |
-| D2 | ¿Cada módulo puede tener un segundo archivo público, `client.ts`, para lo que usa el navegador? | Sí. Los `index.ts` contienen código de servidor y un componente cliente no puede importarlos | Etapa 4 |
+| D2 (**aprobada**) | ¿Cada módulo puede tener un segundo archivo público, `client.ts`, para lo que usa el navegador? | Sí. Los `index.ts` contienen código de servidor y un componente cliente no puede importarlos | Etapa 4 |
 
 ## Etapas
 
@@ -132,7 +132,7 @@ refactor: remove unused Drizzle persistence from the frontend
 - Uninstall the PostgreSQL and Drizzle packages.
 ```
 
-### Etapa 3. Gateway con el mínimo privilegio — lista para revisar
+### Etapa 3. Gateway con el mínimo privilegio — subida, pendiente de integrar en `main`
 
 **Rama:** `fix/gateway-least-privilege` · **Resuelve:** H5 y H6
 
@@ -161,7 +161,7 @@ fix: restrict the CRM gateway to the operations in use
 - Cover allowed and rejected operations with tests.
 ```
 
-### Etapa 4. Autenticación con la estructura estándar
+### Etapa 4. Autenticación con la estructura estándar — lista para revisar
 
 **Rama:** `refactor/auth-module-structure` · **Resuelve:** H3 · **Requiere:** D2
 

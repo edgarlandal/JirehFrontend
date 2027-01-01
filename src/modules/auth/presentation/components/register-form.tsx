@@ -8,13 +8,13 @@ import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Notice } from "@/components/ui/feedback";
 import { useMutation } from "@/hooks/use-mutation";
-import { publicRequest } from "@/lib/api/client";
-import { parseRegistration } from "../domain/registration";
-import { safeReturnPath } from "../domain/redirect";
-import { useGuestRedirect } from "./use-guest-redirect";
+import { safeReturnPath } from "../../domain/redirect";
+import { useAuth } from "../hooks/use-auth";
+import { useGuestRedirect } from "../hooks/use-guest-redirect";
 
 export function RegisterForm({ next }: { next: string }) {
   const router = useRouter();
+  const { register } = useAuth();
   const { run, pending, error } = useMutation();
   useGuestRedirect(next);
   const loginUrl = `/login?next=${encodeURIComponent(safeReturnPath(next))}`;
@@ -23,13 +23,12 @@ export function RegisterForm({ next }: { next: string }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     void run(async () => {
-      const input = parseRegistration({
+      await register({
         email: form.get("email"),
         firstname: form.get("firstname"),
         lastname: form.get("lastname"),
         password: form.get("password"),
       });
-      await publicRequest("/api/auth/register", input);
       router.replace(`${loginUrl}&registered=1`);
     });
   }

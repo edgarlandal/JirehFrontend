@@ -67,7 +67,7 @@ app ──► presentation ──► application ──► domain ◄── infr
 | `application/` | Casos de uso, DTO y puertos | `domain` y otros elementos de `application` |
 | `infrastructure/` | Adaptadores HTTP, cookies y composición | `application`, `domain`, `src/lib` y librerías técnicas |
 | `presentation/` | Componentes, formularios y hooks del módulo | `application`, `domain`, `src/components`, `src/hooks` y `src/lib` |
-| `src/app/` | Rutas, layouts, metadatos y endpoints de Next.js | El `index.ts` público de cada módulo y piezas compartidas |
+| `src/app/` | Rutas, layouts, metadatos y endpoints de Next.js | Las entradas públicas de cada módulo y piezas compartidas |
 
 React, Next.js y Zod quedan fuera de `domain/`. ESLint comprueba los límites principales en `.eslintrc.cjs`; un módulo nuevo se registra allí con las mismas políticas que los existentes.
 
@@ -93,7 +93,8 @@ src/modules/<modulo>/
     components/          # componentes del módulo
     hooks/               # * hooks propios del módulo
     labels.ts            # * textos de enums y formatos de presentación
-  index.ts               # API pública del módulo
+  index.ts               # entrada pública de servidor, con `server-only`
+  client.ts              # entrada pública para el navegador y las páginas
 ```
 
 Lo que no lleva `*` es obligatorio. Lo marcado con `*` se crea cuando tiene contenido, siempre con ese nombre y en ese lugar. Si algo no encaja, propón cambiar el estándar para todos los módulos en vez de crear una variante en uno.
@@ -126,8 +127,10 @@ Lo que no lleva `*` es obligatorio. Lo marcado con `*` se crea cuando tiene cont
 
 ### Límites entre módulos
 
-- Un módulo usa a otro mediante su `index.ts`, nunca a través de sus carpetas internas.
-- Los `index.ts` actuales exportan código `server-only`. Un componente cliente que los importe rompe la compilación: para la sesión usa `@/features/auth/session-provider`, que es el puente de cliente.
+- Un módulo se usa desde fuera mediante sus entradas públicas, nunca a través de sus carpetas internas:
+  - **`client.ts`**: componentes, hooks, casos de uso y funciones que pueden llegar al navegador. También lo usan las páginas. Por ejemplo, `useSession` viene de `@/modules/auth/client`.
+  - **`index.ts`**: manejadores y código que lee cookies o secretos. Lleva `import "server-only"`, así que importarlo desde un componente cliente rompe la compilación.
+- `presentation/` no importa `infrastructure/`. `<modulo>.container.ts` compone los casos de uso, `src/app/providers.tsx` los entrega y los componentes los reciben con un hook, como `useAuth`.
 - `src/shared/` se crea cuando dos o más módulos necesiten la misma pieza, y no conoce ninguno.
 
 ### Recorrido de una operación
@@ -148,7 +151,7 @@ Es situación conocida, no un patrón que copiar:
 
 - **`src/features/crm/`** contiene las pantallas activas del CRM. Para un cambio pequeño respeta su estructura actual. Un módulo nuevo va en `src/modules/`. Migrar estas pantallas es una tarea aparte, sin cambios de comportamiento mezclados.
 - **`src/modules/crm/`** contiene solo el gateway y sus rutas permitidas hasta que se migren las pantallas.
-- **Archivos puente** (`src/features/auth/session-provider.tsx`, `src/features/crm/api.ts`, `src/features/crm/types.ts`, `src/lib/api/paths.ts` y los de `src/lib/auth/` que solo reexportan): conservan imports existentes y no reciben lógica.
+- **Archivos puente** (`src/features/crm/api.ts`, `src/features/crm/types.ts`, `src/lib/api/paths.ts` y `src/lib/auth/redirect.ts`): conservan imports existentes y no reciben lógica.
 - **ESLint** ignora `src/features/` y `src/lib/`. Revisa a mano los límites y las reglas de hooks en esas carpetas.
 
 ## Componentes e interfaz

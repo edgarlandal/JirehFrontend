@@ -23,7 +23,9 @@ tests/{unit,integration,e2e}/
 
 ## Dependencias
 
-Las dependencias apuntan hacia dentro: presentación e infraestructura conocen aplicación y dominio; aplicación conoce dominio y puertos; dominio no depende de Next.js ni de React. Las rutas importan desde el `index.ts` público de cada módulo.
+Las dependencias apuntan hacia dentro: presentación e infraestructura conocen aplicación y dominio; aplicación conoce dominio y puertos; dominio no depende de Next.js ni de React. Cada módulo tiene dos entradas públicas: `index.ts` para código de servidor y `client.ts` para lo que puede llegar al navegador.
+
+`src/app/providers.tsx` entrega a los componentes los casos de uso que compone `auth.container.ts`; los componentes los obtienen con `useAuth` y no conocen HTTP.
 
 ## Flujo de datos
 

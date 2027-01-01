@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useSession } from "@/features/auth/session-provider";
+import { useSession } from "@/modules/auth/client";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Select, Textarea } from "@/components/ui/input";
