@@ -32,4 +32,4 @@ El navegador llama a Next.js y Next.js llama a FastAPI. El gateway comprueba la 
 
 ## Añadir otro módulo
 
-La estructura estándar, las reglas de cada capa y los pasos están en [AGENTS.md](AGENTS.md). Las etapas pendientes están en [docs/PLAN_DE_TRABAJO.md](docs/PLAN_DE_TRABAJO.md).
+La estructura estándar, las reglas de cada capa y los pasos están en [AGENTS.md](AGENTS.md).

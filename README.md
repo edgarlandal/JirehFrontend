@@ -1,36 +1,64 @@
 # Jireh CRM
 
-Base Next.js 15 App Router con TypeScript estricto y una arquitectura de monolito modular + Clean Architecture. Los módulos son CRM (clientes, interacciones, citas, tickets y comentarios) y autenticación.
-
-## Requisitos
-
-- Node.js 22+
-- `JirehCRMApi` en ejecución
-- npm
+Interfaz web de un CRM interno: clientes, interacciones, citas, tickets y comentarios, con registro e inicio de sesión. Está hecha con Next.js 15, TypeScript, Tailwind CSS y shadcn/ui, y consume la API `JirehCRMApi`, dueña de los datos y los permisos.
 
 ## Instalar y ejecutar
 
-```bash
-npm install
+Requiere Node.js 22.13 o superior, npm y `JirehCRMApi` en ejecución.
+
+```powershell
+npm ci
 Copy-Item .env.example .env.local
-# ajusta API_BASE_URL en .env.local si tu API usa otra dirección
 npm run dev
 ```
 
-La aplicación abre en `http://localhost:3000`. La sesión y los datos del CRM pertenecen a la API configurada con `API_BASE_URL`; el frontend no usa una base de datos propia.
+La aplicación abre en `http://localhost:3000`. Ingresa con una cuenta activa de la API o crea una en `/registro`.
+
+### Variables de entorno
+
+| Variable | Uso |
+| --- | --- |
+| `API_BASE_URL` | Dirección de la API. Por defecto, `http://127.0.0.1:8000/api/v1` |
+| `APP_ORIGIN` | Origen público exacto, necesario en producción detrás de un proxy inverso |
+
+Las dos son privadas del servidor: no llevan el prefijo `NEXT_PUBLIC_`.
 
 ## Comandos
 
-```bash
+```powershell
 npm run lint
 npm run typecheck
 npm test
 npm run build            # con npm run dev cerrado
+npm start                # sirve la compilación
 npm run test:integration # después de compilar
 ```
 
-## Arquitectura
+`npm run build` y `npm run dev` comparten `.next`: compilar con el servidor de desarrollo abierto lo deja sin estilos.
 
-`src/app` contiene adaptadores Next.js; `src/modules` contiene los bounded contexts y sus capas `domain`, `application`, `infrastructure` y `presentation`; `src/components`, `src/hooks` y `src/lib` contienen piezas compartidas sin reglas de negocio. Revisa [ARCHITECTURE.md](./ARCHITECTURE.md) para límites y flujo de dependencias.
+## Pantallas
 
-Para añadir un módulo o una pantalla, sigue [AGENTS.md](./AGENTS.md).
+| Ruta | Contenido |
+| --- | --- |
+| `/login` y `/registro` | Acceso y alta de cuentas. La contraseña requiere 8 caracteres, mayúscula, minúscula y número |
+| `/clientes` | Búsqueda, filtro por estado y paginación |
+| `/clientes/nuevo` | Alta de cliente |
+| `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas y tickets |
+| `/clientes/[id]/tickets/[ticketId]` | Detalle, cambio de estado y comentarios internos |
+
+- Un cliente archivado conserva su historial y admite comentarios en sus tickets. Hay que reactivarlo para crear registros nuevos.
+- Un administrador asigna responsables entre los miembros activos. Los demás solo pueden asignarse a sí mismos, porque la API no les ofrece el directorio del equipo; por eso ven a otras personas como «Miembro del equipo».
+
+## Sesión
+
+- Los tokens se guardan en cookies `HttpOnly`, `SameSite=Lax` y, en producción, `Secure`. El navegador nunca los lee.
+- Ante un 401, la aplicación renueva la sesión y reintenta una vez. Web Locks coordina las pestañas, y requiere HTTPS en producción.
+- Si la sesión caducó, vuelve al login y conserva la página de destino.
+- Al cerrar sesión se revoca el token en la API. Si la API no responde, se avisa de que el cierre fue solo en ese navegador.
+
+## Documentación
+
+- [ARCHITECTURE.md](ARCHITECTURE.md): módulos, límites y flujo de datos.
+- [AGENTS.md](AGENTS.md): reglas del código y cómo añadir una pantalla.
+- [DESIGN.md](DESIGN.md): colores, tipografía y componentes.
+- [PRODUCT.md](PRODUCT.md): usuarios, alcance y principios.

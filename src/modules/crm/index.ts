@@ -1,3 +1,3 @@
 import "server-only";
 
-export { handleCrmGateway } from "./infrastructure/legacy-crm-gateway";
+export { handleCrmGateway } from "./infrastructure/crm-gateway";

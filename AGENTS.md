@@ -33,7 +33,7 @@ Pregunta y espera una respuesta afirmativa antes de:
 ## Consulta antes de trabajar
 
 - Colores, tipografía, espaciado o aspecto de un componente: [DESIGN.md](DESIGN.md).
-- Etapas pendientes, hallazgos conocidos y flujo de ramas y commits: [docs/PLAN_DE_TRABAJO.md](docs/PLAN_DE_TRABAJO.md).
+- Instalación, comandos y comportamiento de la sesión: [README.md](README.md).
 - Usuarios, alcance y principios del producto: [PRODUCT.md](PRODUCT.md).
 - Capas, límites y cómo añadir un módulo: [ARCHITECTURE.md](ARCHITECTURE.md).
 - Reglas de negocio, permisos, filtros o estados de tickets: `../JirehCRMApi/docs/CRM.md`.
@@ -43,7 +43,7 @@ Si un documento contradice al código, comprueba cuál es correcto e indícalo e
 
 ## Tecnologías
 
-Next.js 15 (App Router) · React 19 · TypeScript estricto · Tailwind CSS 4 · shadcn/ui · lucide-react · Zod 4 · Vitest · Node.js 22.
+Next.js 15 (App Router) · React 19 · TypeScript estricto · Tailwind CSS 4 · shadcn/ui · lucide-react · Vitest · Node.js 22.
 
 - **Peticiones HTTP:** `fetch`, siempre a través de `src/lib/api`. El cliente propio ya resuelve la renovación de sesión, los reintentos y los mensajes de error.
 - **Estado:** `useResource` para cargar, `useMutation` para guardar, la URL para filtros, pestañas y páginas, y `useState` para lo demás.
@@ -69,7 +69,7 @@ app ──► presentation ──► application ──► domain ◄── infr
 | `presentation/` | Componentes, formularios y hooks del módulo | `application`, `domain`, `src/components`, `src/hooks` y `src/lib` |
 | `src/app/` | Rutas, layouts, metadatos y endpoints de Next.js | Las entradas públicas de cada módulo y piezas compartidas |
 
-React, Next.js y Zod quedan fuera de `domain/`. ESLint comprueba los límites principales en `.eslintrc.cjs`; un módulo nuevo se registra allí con las mismas políticas que los existentes.
+React y Next.js quedan fuera de `domain/`. ESLint comprueba los límites principales en `.eslintrc.cjs`; un módulo nuevo se registra allí con las mismas políticas que los existentes.
 
 ### Estructura estándar de un módulo
 
@@ -85,7 +85,7 @@ src/modules/<modulo>/
     events/              # * eventos del dominio
   application/
     use-cases/           # una operación por archivo (`build<Operación>`); `index.ts` las reúne
-    dto/                 # * entrada y salida, con esquemas Zod
+    dto/                 # * entrada y salida
     mappers/             # * entidad <-> DTO
     ports/               # * interfaces de servicios externos
   infrastructure/        # adaptadores y <modulo>.container.ts con la composición
