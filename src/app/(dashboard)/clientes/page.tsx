@@ -1,4 +1,4 @@
-import { CustomerList } from "@/features/crm/customer-list";
+import { CustomerList } from "@/modules/crm/client";
 
 export const metadata = { title: "Clientes" };
 export default function CustomersPage() {

@@ -12,8 +12,7 @@ src/
 │   └── globals.css              # tokens de diseño
 ├── modules/
 │   ├── auth/                    # sesión, acceso y registro
-│   └── crm/                     # entidades, casos de uso, acceso a datos y gateway
-├── features/crm/                # pantallas del CRM, pendientes de migrar
+│   └── crm/                     # clientes, interacciones, citas y tickets; gateway
 ├── components/                  # menú y componentes de shadcn/ui
 ├── hooks/                       # carga de datos y envío de formularios
 ├── lib/                         # transporte HTTP y cookies

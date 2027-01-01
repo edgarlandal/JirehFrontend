@@ -3,24 +3,19 @@
 import Link from "next/link";
 import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
-import { useSession } from "@/modules/auth/client";
 import { Button } from "@/components/ui/button";
+import { Loading, Notice } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
-import { Select, Textarea } from "@/components/ui/input";
-import { EmptyState, Loading, Notice } from "@/components/ui/feedback";
+import { Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
-import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
-import { cn } from "@/lib/utils";
-import { ticketTransitions, useCrm, type TicketStatus } from "@/modules/crm/client";
-import {
-  formatDate,
-  priorities,
-  ticketStatuses,
-} from "./labels";
-import { requiredText, textValue } from "./form-values";
+import { ticketTransitions, type TicketStatus } from "../../domain/entities/ticket";
+import { textValue } from "../form-values";
+import { useCrm } from "../hooks/use-crm";
+import { formatDate, priorities, ticketStatuses } from "../labels";
+import { TicketComments } from "./ticket-comments";
 
 export function TicketDetail({
   customerId,
@@ -127,118 +122,10 @@ export function TicketDetail({
                 )}
               </form>
             </div>
-            <Comments ticketId={ticketId} />
+            <TicketComments ticketId={ticketId} />
           </>
         )
       )}
     </>
-  );
-}
-
-function Comments({ ticketId }: { ticketId: string }) {
-  const crm = useCrm();
-  const user = useSession();
-  const [offset, setOffset] = useState(0);
-  const [saved, setSaved] = useState(false);
-  const load = useCallback(
-    (signal: AbortSignal) => crm.listTicketComments(ticketId, offset, signal),
-    [crm, ticketId, offset],
-  );
-  const { data, error, loading, reload } = useResource(load);
-  const mutation = useMutation();
-  function submit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const element = event.currentTarget;
-    const form = new FormData(element);
-    void mutation.run(async () => {
-      await crm.addTicketComment(
-        ticketId,
-        requiredText(form, "body", "Comentario"),
-      );
-      element.reset();
-      setSaved(true);
-      setOffset(0);
-      reload();
-    });
-  }
-  return (
-    <section className="rounded-xl border bg-card p-5 sm:p-6">
-      <h2 className="mb-5 text-lg font-semibold">Comentarios del equipo</h2>
-      <form onSubmit={submit} className="mb-7 max-w-2xl space-y-3">
-        <Field label="Agregar comentario">
-          <Textarea
-            name="body"
-            required
-            maxLength={20000}
-            disabled={mutation.pending}
-            placeholder="Comparte un avance o deja contexto para el equipo"
-          />
-        </Field>
-        <p className="text-xs text-muted-foreground">
-          Comentario interno. Se guardará con tu nombre como autor.
-        </p>
-        {mutation.error && <Notice>{mutation.error}</Notice>}
-        {saved && (
-          <p role="status" className="text-sm text-emerald-800">
-            Comentario agregado.
-          </p>
-        )}
-        <Button type="submit" disabled={mutation.pending}>
-          {mutation.pending ? "Guardando…" : "Agregar comentario"}
-        </Button>
-      </form>
-      {loading ? (
-        <Loading />
-      ) : error ? (
-        <Notice onRetry={reload}>{error}</Notice>
-      ) : (
-        data && (
-          <>
-            {!data.items.length ? (
-              <EmptyState
-                title="Inicia la conversación"
-                description="Los avances y acuerdos de este ticket aparecerán aquí."
-              />
-            ) : (
-              <ol className="space-y-4 border-t py-6">
-                {data.items.map((comment) => (
-                  <li
-                    key={comment.id}
-                    className={cn(
-                      "w-fit max-w-[min(65ch,90%)] rounded-xl px-4 py-3",
-                      comment.author_user_id === user.id
-                        ? "ml-auto bg-accent"
-                        : "bg-muted",
-                    )}
-                  >
-                    <div className="mb-2 flex flex-wrap items-center gap-3">
-                      <h3 className="text-sm font-medium">
-                        {comment.author_user_id === user.id
-                          ? `${user.firstname} ${user.lastname} (tú)`
-                          : "Miembro del equipo"}
-                      </h3>
-                      <time
-                        className="text-xs text-muted-foreground"
-                        dateTime={comment.created_at}
-                      >
-                        {formatDate(comment.created_at)}
-                      </time>
-                    </div>
-                    <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
-                      {comment.body}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            )}
-            <Pagination
-              total={data.total}
-              offset={offset}
-              onChange={setOffset}
-            />
-          </>
-        )
-      )}
-    </section>
   );
 }

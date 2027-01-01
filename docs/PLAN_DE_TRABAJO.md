@@ -9,8 +9,8 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 | Sección de AGENTS.md | Estado | Motivo principal |
 | --- | --- | --- |
 | Tecnologías y peticiones HTTP | Cumple desde la etapa 2 | Drizzle y `pg` eliminados |
-| Clean Architecture y estructura | Parcial | Faltan las pantallas de H2 (etapa 6); H1 y H3 resueltos |
-| Límites entre módulos | Parcial | Los archivos puente importan carpetas internas |
+| Clean Architecture y estructura | Cumple desde la etapa 6 | H1, H2 y H3 resueltos |
+| Límites entre módulos | Cumple desde la etapa 6 | Queda un archivo puente justificado en `AGENTS.md` |
 | shadcn/ui y Tailwind | Cumple | Solo el código sin uso emplea colores ajenos a la marca |
 | Estados y textos | Parcial | Falta poder recargar tras un conflicto (H8) |
 | Accesibilidad | Parcial | El foco se pierde al abrir y cerrar formularios (H7) |
@@ -183,7 +183,7 @@ refactor: align the auth module with the standard structure
 - Organize auth components and hooks by responsibility.
 ```
 
-### Etapa 5. Mover la lógica del CRM a su módulo — lista para revisar
+### Etapa 5. Mover la lógica del CRM a su módulo — subida, pendiente de integrar en `main`
 
 **Rama:** `refactor/crm-core-module` · **Resuelve:** parte de H2
 
@@ -203,13 +203,13 @@ refactor: move CRM domain and data access into its module
 - Keep the existing screens and behavior unchanged.
 ```
 
-### Etapa 6. Mover las pantallas del CRM y activar ESLint
+### Etapa 6. Mover las pantallas del CRM y activar ESLint — lista para revisar
 
 **Rama:** `refactor/crm-presentation-module` · **Resuelve:** H2
 
 1. Mover los componentes a `src/modules/crm/presentation/components/`, con `labels.ts` y los auxiliares de formulario.
 2. Separar en archivos propios los formularios y filas que hoy comparten archivo con su panel: citas, interacciones, tickets y comentarios.
-3. Exportar las pantallas desde `index.ts` y actualizar las páginas de `src/app/(dashboard)`.
+3. Exportar las pantallas desde `client.ts` y actualizar las páginas de `src/app/(dashboard)`.
 4. Eliminar `src/features/` y los archivos puente sin consumidores.
 5. Quitar `src/features/` y `src/lib/` de los ignorados de ESLint.
 6. Retirar de «Código que aún no cumple» lo que ya esté resuelto.

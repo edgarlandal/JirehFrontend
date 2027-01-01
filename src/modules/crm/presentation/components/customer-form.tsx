@@ -9,9 +9,10 @@ import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Notice } from "@/components/ui/feedback";
 import { AssigneeField } from "./assignee-field";
-import { useCrm, type Customer, type CustomerInput } from "@/modules/crm/client";
-import { customerStatuses, customerTypes } from "./labels";
-import { requiredText, textValue } from "./form-values";
+import type { Customer, CustomerInput } from "../../domain/entities/customer";
+import { useCrm } from "../hooks/use-crm";
+import { customerStatuses, customerTypes } from "../labels";
+import { requiredText, textValue } from "../form-values";
 
 export function CustomerForm({
   customer,

@@ -1,9 +1,7 @@
 // Browser-safe entry point. Server code is exported from "./index".
-export type { Appointment, AppointmentStatus } from "./domain/entities/appointment";
-export type { Customer, CustomerInput } from "./domain/entities/customer";
-export type { Channel } from "./domain/entities/interaction";
-export { ticketTransitions } from "./domain/entities/ticket";
-export type { Priority, TicketStatus } from "./domain/entities/ticket";
-export type { User } from "./domain/entities/user";
 export { crmUseCases } from "./infrastructure/crm.container";
-export { CrmProvider, useCrm } from "./presentation/hooks/use-crm";
+export { CustomerDetail } from "./presentation/components/customer-detail";
+export { CustomerForm } from "./presentation/components/customer-form";
+export { CustomerList } from "./presentation/components/customer-list";
+export { TicketDetail } from "./presentation/components/ticket-detail";
+export { CrmProvider } from "./presentation/hooks/use-crm";

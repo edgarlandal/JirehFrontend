@@ -6,7 +6,8 @@ import { useResource } from "@/hooks/use-resource";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/feedback";
-import { useCrm, type User } from "@/modules/crm/client";
+import type { User } from "../../domain/entities/user";
+import { useCrm } from "../hooks/use-crm";
 
 export function AssigneeField({
   value,

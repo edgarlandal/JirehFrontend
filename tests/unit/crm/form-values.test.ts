@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { dateValue, requiredText } from "@/features/crm/form-values";
+import { dateValue, requiredText } from "@/modules/crm/presentation/form-values";
 
 test("required text rejects whitespace and trims valid content", () => {
   const form = new FormData();

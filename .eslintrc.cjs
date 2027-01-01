@@ -111,5 +111,5 @@ module.exports = {
       },
     },
   ],
-  ignorePatterns: [".next/", "next-env.d.ts", "node_modules/", "src/features/", "src/lib/"],
+  ignorePatterns: [".next/", "next-env.d.ts", "node_modules/"],
 };

@@ -1,0 +1,38 @@
+"use client";
+
+import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status-badge";
+import type { Ticket } from "../../domain/entities/ticket";
+import { formatDate, priorities, ticketStatuses } from "../labels";
+
+export function TicketRow({ ticket }: { ticket: Ticket }) {
+  return (
+    <li className="py-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <Link
+          href={`/clientes/${ticket.customer_id}/tickets/${ticket.id}`}
+          className="min-w-0 flex-1 basis-48 break-words font-medium underline-offset-4 hover:underline"
+        >
+          {ticket.subject}
+        </Link>
+        <div className="flex flex-wrap gap-2">
+          <StatusBadge value={ticket.priority}>
+            Prioridad {priorities[ticket.priority].toLowerCase()}
+          </StatusBadge>
+          <StatusBadge value={ticket.status}>
+            {ticketStatuses[ticket.status]}
+          </StatusBadge>
+        </div>
+      </div>
+      <p className="mt-2 line-clamp-2 max-w-prose break-words text-sm leading-6 text-muted-foreground">
+        {ticket.description}
+      </p>
+      <time
+        dateTime={ticket.created_at}
+        className="mt-3 block text-xs text-muted-foreground"
+      >
+        {formatDate(ticket.created_at)}
+      </time>
+    </li>
+  );
+}

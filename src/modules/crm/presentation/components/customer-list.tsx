@@ -11,8 +11,8 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useResource } from "@/hooks/use-resource";
-import { useCrm } from "@/modules/crm/client";
-import { customerStatuses, customerTypes } from "./labels";
+import { useCrm } from "../hooks/use-crm";
+import { customerStatuses, customerTypes } from "../labels";
 
 export function CustomerList() {
   const crm = useCrm();

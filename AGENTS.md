@@ -93,6 +93,7 @@ src/modules/<modulo>/
     components/          # componentes del módulo
     hooks/               # * hooks propios del módulo
     labels.ts            # * textos de enums y formatos de presentación
+    form-values.ts       # * lectura y comprobación de campos de formulario
   index.ts               # entrada pública de servidor, con `server-only`
   client.ts              # entrada pública para el navegador y las páginas
 ```
@@ -149,9 +150,7 @@ componente ─► caso de uso ─► adaptador HTTP ─► /api/crm/* (Next.js) 
 
 Es situación conocida, no un patrón que copiar:
 
-- **`src/features/crm/`** contiene solo las pantallas del CRM; sus datos y reglas viven en `src/modules/crm/` y llegan con `useCrm`. Para un cambio pequeño respeta su estructura actual. Un módulo nuevo va en `src/modules/`. Migrar estas pantallas es una tarea aparte, sin cambios de comportamiento mezclados.
-- **Archivos puente** (`src/lib/api/paths.ts` y `src/lib/auth/redirect.ts`): conservan imports existentes y no reciben lógica.
-- **ESLint** ignora `src/features/` y `src/lib/`. Revisa a mano los límites y las reglas de hooks en esas carpetas.
+- **`src/lib/auth/redirect.ts`** reexporta `safeReturnPath` desde las carpetas internas de `auth`. Se conserva porque `src/lib/api/client.ts` lo necesita e importar `@/modules/auth/client` crearía una dependencia circular. No recibe lógica.
 
 ## Componentes e interfaz
 
