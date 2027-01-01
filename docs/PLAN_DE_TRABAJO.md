@@ -19,7 +19,7 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 | Rendimiento | Cumple | Listados paginados y sin una petición por fila |
 | Seguridad de sesión | Cumple | Cookies `HttpOnly`, control de origen y bloqueo entre pestañas |
 | Gateway | Parcial | Permite métodos que nadie usa (H5) |
-| Pruebas | **No cumple** | Ver H4 |
+| Pruebas | Cumple desde la etapa 1 | H4 resuelto |
 | Documentación | **No cumple** | `SETUP.md` y `README.md` desfasados (H10) |
 
 ### Hallazgos
@@ -69,7 +69,7 @@ Si el cambio final difiere de lo previsto, el mensaje se ajusta antes de pedir t
 
 ## Etapas
 
-### Etapa 0. Reglas y cierre de la ruta insegura — lista para revisar
+### Etapa 0. Reglas y cierre de la ruta insegura — subida, pendiente de integrar en `main`
 
 **Rama:** `chore/agents-and-route-cleanup`
 
@@ -88,7 +88,7 @@ chore: add agent guidelines and remove unscoped customers route
 - Add the theme tokens required by shadcn/ui components.
 ```
 
-### Etapa 1. Recuperar las pruebas importantes
+### Etapa 1. Recuperar las pruebas importantes — lista para revisar
 
 **Rama:** `test/restore-session-and-gateway-coverage` · **Resuelve:** H4
 

@@ -280,7 +280,7 @@ Crea una prueba solo cuando proteja algo que importa. Antes de escribirla, ident
 
 - Comprueba resultados observables. Agrupa las variantes de un mismo caso con `test.each`.
 - `npm test` ejecuta solo `tests/unit/**/*.test.ts`, en Node y sin DOM. Escribe ahí las pruebas nuevas.
-- `tests/client.test.mjs` y `tests/domain.test.mjs` no forman parte de la suite y hoy fallan al resolver el alias `@/`; no los cuentes como verificación. `tests/gateway.test.mjs` sí funciona, con `node --test tests/gateway.test.mjs` después de compilar.
+- `npm run test:integration` prueba sesión, cookies y gateway sobre la última compilación, con una API simulada. Ejecútala al tocar `src/app/api`, `src/lib`, el middleware o el módulo de autenticación.
 - Si una prueba falla, corrige la causa. Cambia una aserción solo cuando cambie el comportamiento esperado, y explícalo.
 
 ```powershell
@@ -289,6 +289,7 @@ npx vitest run tests/unit/<ruta>.test.ts   # mientras desarrollas
 npm run lint
 npm run typecheck
 npm run build                              # con npm run dev cerrado
+npm run test:integration                   # después de compilar
 ```
 
 **`npm run build` y `npm run dev` comparten `.next`.** Compilar con el servidor de desarrollo abierto lo deja sin CSS ni JavaScript. Antes de compilar comprueba si está activo; si lo está, pide cerrarlo o compila en una copia fuera del proyecto. Si ya ocurrió, hay que detener el servidor, borrar `.next` y volver a iniciarlo.
