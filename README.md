@@ -1,11 +1,11 @@
 # Jireh CRM
 
-Base Next.js 15 App Router con TypeScript estricto y una arquitectura de monolito modular + Clean Architecture. Los contextos de negocio se basan en los modelos que ya existen: CRM (clientes, interacciones, citas, tickets y comentarios), usuarios y autenticación.
+Base Next.js 15 App Router con TypeScript estricto y una arquitectura de monolito modular + Clean Architecture. Los módulos son CRM (clientes, interacciones, citas, tickets y comentarios) y autenticación.
 
 ## Requisitos
 
 - Node.js 22+
-- PostgreSQL 14+
+- `JirehCRMApi` en ejecución
 - npm
 
 ## Instalar y ejecutar
@@ -13,13 +13,11 @@ Base Next.js 15 App Router con TypeScript estricto y una arquitectura de monolit
 ```bash
 npm install
 Copy-Item .env.example .env.local
-# configura DATABASE_URL en .env.local
-npm run db:generate
-npm run db:migrate
+# ajusta API_BASE_URL en .env.local si tu API usa otra dirección
 npm run dev
 ```
 
-La aplicación abre en `http://localhost:3000`. La sesión continúa validándose contra el backend configurado con `API_BASE_URL`, igual que en la aplicación existente. El módulo CRM persiste en PostgreSQL.
+La aplicación abre en `http://localhost:3000`. La sesión y los datos del CRM pertenecen a la API configurada con `API_BASE_URL`; el frontend no usa una base de datos propia.
 
 ## Comandos
 
@@ -27,13 +25,12 @@ La aplicación abre en `http://localhost:3000`. La sesión continúa validándos
 npm run lint
 npm run typecheck
 npm test
-npm run db:generate
-npm run db:migrate
-npm run build
+npm run build            # con npm run dev cerrado
+npm run test:integration # después de compilar
 ```
 
 ## Arquitectura
 
-`src/app` contiene adaptadores Next.js; `src/modules` contiene los bounded contexts y sus capas `domain`, `application`, `infrastructure` y `presentation`; `src/shared` contiene primitivas técnicas sin reglas de negocio. Revisa [ARCHITECTURE.md](./ARCHITECTURE.md) para límites y flujo de dependencias.
+`src/app` contiene adaptadores Next.js; `src/modules` contiene los bounded contexts y sus capas `domain`, `application`, `infrastructure` y `presentation`; `src/components`, `src/hooks` y `src/lib` contienen piezas compartidas sin reglas de negocio. Revisa [ARCHITECTURE.md](./ARCHITECTURE.md) para límites y flujo de dependencias.
 
-Para añadir un contexto, crea sus cuatro capas, define puertos y reglas en dominio/aplicación, implementa infraestructura y composición manual, y expón solo su API pública en `index.ts`. Añade tablas con prefijo propio y pruebas unitarias con adaptadores en memoria.
+Para añadir un módulo o una pantalla, sigue [AGENTS.md](./AGENTS.md).

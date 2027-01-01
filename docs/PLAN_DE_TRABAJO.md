@@ -8,7 +8,7 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 
 | Sección de AGENTS.md | Estado | Motivo principal |
 | --- | --- | --- |
-| Tecnologías y peticiones HTTP | Parcial | Drizzle y `pg` instalados sin uso real |
+| Tecnologías y peticiones HTTP | Cumple desde la etapa 2 | Drizzle y `pg` eliminados |
 | Clean Architecture y estructura | **No cumple** | Ver H1, H2 y H3 |
 | Límites entre módulos | Parcial | Los archivos puente importan carpetas internas |
 | shadcn/ui y Tailwind | Cumple | Solo el código sin uso emplea colores ajenos a la marca |
@@ -64,7 +64,7 @@ Si el cambio final difiere de lo previsto, el mensaje se ajusta antes de pedir t
 
 | # | Decisión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
-| D1 | ¿Se elimina la versión del CRM con Drizzle y PostgreSQL en el frontend? | Sí. FastAPI ya es dueño de esos datos; mantener dos fuentes invita a fugas y datos distintos. Git conserva el código. La base local no se toca | Etapa 2 |
+| D1 (**aprobada**) | ¿Se elimina la versión del CRM con Drizzle y PostgreSQL en el frontend? | Sí. FastAPI ya es dueño de esos datos; mantener dos fuentes invita a fugas y datos distintos. Git conserva el código. La base local no se toca | Etapa 2 |
 | D2 | ¿Cada módulo puede tener un segundo archivo público, `client.ts`, para lo que usa el navegador? | Sí. Los `index.ts` contienen código de servidor y un componente cliente no puede importarlos | Etapa 4 |
 
 ## Etapas
@@ -88,7 +88,7 @@ chore: add agent guidelines and remove unscoped customers route
 - Add the theme tokens required by shadcn/ui components.
 ```
 
-### Etapa 1. Recuperar las pruebas importantes — lista para revisar
+### Etapa 1. Recuperar las pruebas importantes — subida, pendiente de integrar en `main`
 
 **Rama:** `test/restore-session-and-gateway-coverage` · **Resuelve:** H4
 
@@ -110,7 +110,7 @@ test: restore session, redirect and gateway coverage
 - Document which suites protect each flow.
 ```
 
-### Etapa 2. Una sola fuente de datos
+### Etapa 2. Una sola fuente de datos — lista para revisar
 
 **Rama:** `refactor/remove-unused-drizzle-stack` · **Resuelve:** H1 y parte de H10 y H11 · **Requiere:** D1
 
@@ -118,7 +118,7 @@ test: restore session, redirect and gateway coverage
 2. Eliminar de ese módulo las entidades, casos de uso, persistencia, contenedor y componentes sin uso; reducir su `index.ts` a lo que queda.
 3. Eliminar `src/modules/users`, `drizzle/`, `drizzle.config.ts` y las piezas de `src/shared` que queden sin consumidores.
 4. Eliminar las pruebas que solo cubrían ese código.
-5. Desinstalar `drizzle-orm`, `pg`, `drizzle-kit`, `@types/pg` y `@next/env`; revisar si `zod` conserva algún uso.
+5. Desinstalar `drizzle-orm`, `pg`, `drizzle-kit`, `@types/pg` y `@next/env`. `zod` queda sin uso por ahora y se conserva para los DTO de las etapas 4 a 7; si no se usa, se retira en la etapa 8.
 6. Quitar `DATABASE_URL` de `.env.example` y los comandos `db:*`, y corregir `README.md` y `ARCHITECTURE.md`.
 7. Retirar de `.eslintrc.cjs` las políticas de módulos que ya no existen.
 

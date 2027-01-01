@@ -1,6 +1,5 @@
 export { parseRegistration } from "./domain/registration";
 export type { RegistrationInput } from "./domain/registration";
-export { getAuthenticatedUser } from "./infrastructure/current-user";
 export type { AuthenticatedUser } from "./domain/authenticated-user";
 export { safeReturnPath } from "./domain/redirect";
 export { AuthLayout } from "./presentation/auth-layout";

@@ -1,47 +1,34 @@
 # Arquitectura de Jireh
 
-El proyecto usa un monolito modular. Los módulos representan los bounded contexts reales que ya tiene la aplicación: `crm`, `users` y `auth`. Clientes, interacciones, citas, tickets y comentarios pertenecen al contexto CRM porque comparten operaciones y referencias de cliente. No se introduce un dominio de órdenes, facturación ni catálogo.
+El frontend es un monolito modular en Next.js. FastAPI (`JirehCRMApi`) es la única fuente de datos y la autoridad sobre permisos y reglas de negocio. Los módulos son `crm` y `auth`; clientes, interacciones, citas, tickets y comentarios pertenecen a `crm` porque comparten operaciones y referencias de cliente.
 
 ```text
 src/
-├── app/                         # Next.js: rutas, Server Components y Server Actions
-│   ├── (marketing)/             # páginas públicas
-│   ├── (dashboard)/clientes/    # UI del CRM
+├── app/                         # Next.js: páginas, layouts y endpoints
+│   ├── (dashboard)/clientes/    # pantallas del CRM
 │   ├── api/crm/                 # gateway del CRM hacia FastAPI
-│   ├── api/auth/                # endpoints de sesión existentes
-│   ├── layout.tsx
-│   └── providers.tsx
+│   ├── api/auth/                # endpoints de sesión
+│   ├── login/ y registro/
+│   └── globals.css              # tokens de diseño
 ├── modules/
-│   ├── crm/
-│   │   ├── domain/              # Customer, Interaction, Appointment, Ticket, Comment
-│   │   ├── application/         # DTOs, puertos y casos de uso
-│   │   ├── infrastructure/      # Drizzle, PostgreSQL y composición
-│   │   ├── presentation/        # extensiones de UI del módulo
-│   │   └── index.ts             # API pública server side
-│   ├── users/                   # entidad User y schema propio
-│   └── auth/                    # validación y consulta de sesión
-└── shared/
-    ├── domain/                  # Result, Entity, Id, DomainEvent
-    ├── infrastructure/          # DB, logger, config, event bus
-    ├── ui/
-    └── lib/
+│   ├── auth/                    # sesión, acceso y registro
+│   └── crm/                     # gateway y rutas permitidas
+├── features/crm/                # pantallas y datos del CRM, pendientes de migrar
+├── components/                  # menú y componentes de shadcn/ui
+├── hooks/                       # carga de datos y envío de formularios
+├── lib/                         # transporte HTTP y cookies
+└── middleware.ts                # comprobación inicial de la cookie
 tests/{unit,integration,e2e}/
-drizzle/                         # migraciones generadas
 ```
 
 ## Dependencias
 
-Las dependencias apuntan hacia dentro: presentación e infraestructura pueden conocer aplicación y dominio; aplicación conoce dominio y puertos; dominio no depende de Next, Drizzle ni React. Las rutas nuevas importan funciones desde el `index.ts` público del módulo. Cada módulo mantiene sus tablas prefijadas (`crm_...`, `users_...`) y las referencias entre contextos son IDs, no joins entre schemas.
+Las dependencias apuntan hacia dentro: presentación e infraestructura conocen aplicación y dominio; aplicación conoce dominio y puertos; dominio no depende de Next.js ni de React. Las rutas importan desde el `index.ts` público de cada módulo.
 
-La composición es manual en `src/modules/crm/infrastructure/crm.container.ts`. El evento `CustomerCreated` se publica con el bus en memoria compartido. Este bus sirve para coordinación local y no es persistente.
+## Flujo de datos
+
+El navegador llama a Next.js y Next.js llama a FastAPI. El gateway comprueba la ruta y el origen, añade el token guardado en una cookie `HttpOnly` y reenvía la petición. El navegador nunca recibe los tokens.
 
 ## Añadir otro módulo
 
-1. Crea `domain`, `application`, `infrastructure` y `presentation` bajo `src/modules/<contexto>`.
-2. Define entidades e invariantes puras en `domain`, junto con los puertos de repositorio.
-3. Implementa DTOs, validación y casos de uso en `application`; devuelve `Result` para errores esperados.
-4. Implementa persistencia y composición manual en `infrastructure`; prefija las tablas por módulo.
-5. Expón desde `index.ts` solo los casos de uso y tipos que consumen otros módulos o `app/`.
-6. Añade pruebas unitarias del dominio y de casos de uso con repositorios en memoria.
-
-La interfaz de sesión existente sigue usando el backend actual como autoridad de autenticación. El módulo CRM nuevo valida la sesión antes de atender su API y usa PostgreSQL para persistir los registros CRM.
+La estructura estándar, las reglas de cada capa y los pasos están en [AGENTS.md](AGENTS.md). Las etapas pendientes están en [docs/PLAN_DE_TRABAJO.md](docs/PLAN_DE_TRABAJO.md).

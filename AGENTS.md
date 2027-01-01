@@ -27,7 +27,7 @@ Pregunta y espera una respuesta afirmativa antes de:
 - Modificar `../JirehCRMApi` o depender de un endpoint o campo que la API todavía no ofrece.
 - Cambiar rutas públicas de la aplicación, cookies o el flujo de sesión.
 - Ampliar las rutas del gateway o relajar una validación, una comprobación de origen o una regla de ESLint.
-- Ejecutar migraciones o modificar datos en lote fuera de una base local o desechable.
+- Dar al frontend una base de datos propia o modificar datos en lote a través de la API.
 - Detener un servidor que no iniciaste.
 
 ## Consulta antes de trabajar
@@ -63,13 +63,13 @@ app ──► presentation ──► application ──► domain ◄── infr
 
 | Capa | Responsabilidad | Puede importar |
 | --- | --- | --- |
-| `domain/` | Entidades, tipos, reglas, errores y contratos de repositorio | TypeScript puro, su propio dominio y `shared/domain` |
+| `domain/` | Entidades, tipos, reglas, errores y contratos de repositorio | TypeScript puro y su propio dominio |
 | `application/` | Casos de uso, DTO y puertos | `domain` y otros elementos de `application` |
-| `infrastructure/` | Adaptadores HTTP, cookies, persistencia y composición | `application`, `domain`, `src/lib` y librerías técnicas |
+| `infrastructure/` | Adaptadores HTTP, cookies y composición | `application`, `domain`, `src/lib` y librerías técnicas |
 | `presentation/` | Componentes, formularios y hooks del módulo | `application`, `domain`, `src/components`, `src/hooks` y `src/lib` |
 | `src/app/` | Rutas, layouts, metadatos y endpoints de Next.js | El `index.ts` público de cada módulo y piezas compartidas |
 
-React, Next.js, Drizzle y Zod quedan fuera de `domain/`. ESLint comprueba los límites principales en `.eslintrc.cjs`; un módulo nuevo se registra allí con las mismas políticas que los existentes.
+React, Next.js y Zod quedan fuera de `domain/`. ESLint comprueba los límites principales en `.eslintrc.cjs`; un módulo nuevo se registra allí con las mismas políticas que los existentes.
 
 ### Estructura estándar de un módulo
 
@@ -128,7 +128,7 @@ Lo que no lleva `*` es obligatorio. Lo marcado con `*` se crea cuando tiene cont
 
 - Un módulo usa a otro mediante su `index.ts`, nunca a través de sus carpetas internas.
 - Los `index.ts` actuales exportan código `server-only`. Un componente cliente que los importe rompe la compilación: para la sesión usa `@/features/auth/session-provider`, que es el puente de cliente.
-- `src/shared/` contiene lo que usan de verdad dos o más módulos y no conoce ninguno.
+- `src/shared/` se crea cuando dos o más módulos necesiten la misma pieza, y no conoce ninguno.
 
 ### Recorrido de una operación
 
@@ -147,9 +147,8 @@ componente ─► caso de uso ─► adaptador HTTP ─► /api/crm/* (Next.js) 
 Es situación conocida, no un patrón que copiar:
 
 - **`src/features/crm/`** contiene las pantallas activas del CRM. Para un cambio pequeño respeta su estructura actual. Un módulo nuevo va en `src/modules/`. Migrar estas pantallas es una tarea aparte, sin cambios de comportamiento mezclados.
-- **`src/modules/crm/`** incluye entidades, casos de uso y persistencia con Drizzle que ninguna pantalla usa. Los datos del CRM pertenecen a la API: no añadas consumidores ni tablas a esa vía sin acordarlo.
+- **`src/modules/crm/`** contiene solo el gateway y sus rutas permitidas hasta que se migren las pantallas.
 - **Archivos puente** (`src/features/auth/session-provider.tsx`, `src/features/crm/api.ts`, `src/features/crm/types.ts`, `src/lib/api/paths.ts` y los de `src/lib/auth/` que solo reexportan): conservan imports existentes y no reciben lógica.
-- **`src/shared/ui/button.tsx`** y los componentes de `src/modules/crm/presentation/` no siguen el diseño. Usa `src/components/ui/`.
 - **ESLint** ignora `src/features/` y `src/lib/`. Revisa a mano los límites y las reglas de hooks en esas carpetas.
 
 ## Componentes e interfaz
@@ -247,7 +246,7 @@ Ante la duda, **falla cerrado**. Ocultar un botón mejora la experiencia, pero l
 
 - Los tokens viven únicamente en cookies `HttpOnly`. Nunca llegan a `localStorage`, a una URL, a un registro ni a una respuesta JSON del frontend.
 - Toda renovación o cierre de sesión pasa por `withSessionLock`, porque dos pestañas que roten el mismo refresh token se invalidan entre sí.
-- Una variable `NEXT_PUBLIC_` queda visible para cualquiera. `API_BASE_URL`, `DATABASE_URL` y los secretos permanecen sin ese prefijo.
+- Una variable `NEXT_PUBLIC_` queda visible para cualquiera. `API_BASE_URL` y los secretos permanecen sin ese prefijo.
 
 ### Peticiones
 
