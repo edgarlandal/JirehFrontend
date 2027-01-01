@@ -4,15 +4,20 @@ import Link from "next/link";
 import { useCallback, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Loading, Notice } from "@/components/ui/feedback";
+import {
+  Loading,
+  Notice,
+  SaveError,
+  SuccessMessage,
+} from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
-import { ticketTransitions, type TicketStatus } from "../../domain/entities/ticket";
-import { textValue } from "../form-values";
+import { ticketTransitions } from "../../domain/entities/ticket";
+import { optionValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { formatDate, priorities, ticketStatuses } from "../labels";
 import { TicketComments } from "./ticket-comments";
@@ -35,7 +40,7 @@ export function TicketDetail({
     [crm, customerId, ticketId],
   );
   const { data: ticket, loading, error, reload } = useResource(load);
-  const mutation = useMutation();
+  const { run, pending, ...failure } = useMutation();
   const [saved, setSaved] = useState(false);
   return (
     <>
@@ -70,14 +75,14 @@ export function TicketDetail({
                 {ticket.description}
               </p>
               <form
-                key={ticket.status}
                 onSubmit={(event) => {
                   event.preventDefault();
                   const form = new FormData(event.currentTarget);
-                  void mutation.run(async () => {
+                  setSaved(false);
+                  void run(async () => {
                     await crm.updateTicketStatus(
                       ticketId,
-                      textValue(form, "status") as TicketStatus,
+                      optionValue(form, "status", ticketStatuses),
                     );
                     setSaved(true);
                     reload();
@@ -87,8 +92,9 @@ export function TicketDetail({
               >
                 <Field label="Cambiar estado">
                   <Select
+                    key={ticket.status}
                     name="status"
-                    disabled={mutation.pending}
+                    disabled={pending}
                     required
                     defaultValue=""
                   >
@@ -106,20 +112,16 @@ export function TicketDetail({
                   type="submit"
                   variant="outline"
                   className="h-11"
-                  disabled={mutation.pending}
+                  disabled={pending}
                 >
-                  {mutation.pending ? "Guardando…" : "Actualizar estado"}
+                  {pending ? "Guardando…" : "Actualizar estado"}
                 </Button>
-                {mutation.error && (
-                  <div className="w-full">
-                    <Notice>{mutation.error}</Notice>
-                  </div>
-                )}
-                {saved && (
-                  <p role="status" className="w-full text-sm text-emerald-800">
-                    Estado actualizado.
-                  </p>
-                )}
+                <div className="w-full empty:hidden">
+                  <SaveError {...failure} onReload={reload} />
+                </div>
+                <SuccessMessage className="w-full">
+                  {saved && "Estado actualizado."}
+                </SuccessMessage>
               </form>
             </div>
             <TicketComments ticketId={ticketId} />

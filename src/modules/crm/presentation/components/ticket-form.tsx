@@ -1,27 +1,24 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/feedback";
+import { SaveError } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useMutation } from "@/hooks/use-mutation";
-import type { Priority } from "../../domain/entities/ticket";
-import { requiredText, textValue } from "../form-values";
+import { optionValue, requiredText, textValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { priorities } from "../labels";
 import { AssigneeField } from "./assignee-field";
+import type { CreateFormProps } from "./create-panel";
 
 export function TicketForm({
   customerId,
   onSaved,
   onCancel,
-}: {
-  customerId: string;
-  onSaved: () => void;
-  onCancel: () => void;
-}) {
+  onReload,
+}: CreateFormProps & { customerId: string }) {
   const crm = useCrm();
-  const { run, pending, error } = useMutation();
+  const { run, pending, ...failure } = useMutation();
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -30,7 +27,7 @@ export function TicketForm({
         customer_id: customerId,
         subject: requiredText(form, "subject", "Asunto"),
         description: requiredText(form, "description", "Descripción"),
-        priority: textValue(form, "priority") as Priority,
+        priority: optionValue(form, "priority", priorities),
         assigned_to_id: textValue(form, "assigned_to_id") || null,
       });
       onSaved();
@@ -39,14 +36,16 @@ export function TicketForm({
   return (
     <form
       onSubmit={submit}
+      aria-label="Nuevo ticket"
       className="mb-8 max-w-2xl space-y-5 rounded-lg border bg-background p-5"
     >
       <h3 className="font-medium">Nuevo ticket</h3>
-      {error && <Notice>{error}</Notice>}
+      <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
         <Field label="Asunto">
           <Input
             name="subject"
+            autoFocus
             required
             maxLength={255}
             placeholder="¿Qué necesita el cliente?"

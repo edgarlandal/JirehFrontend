@@ -17,7 +17,11 @@ export function TicketComments({ ticketId }: { ticketId: string }) {
   );
   const { data, error, loading, reload } = useResource(load);
   return (
-    <section className="rounded-xl border bg-card p-5 sm:p-6">
+    <section
+      tabIndex={-1}
+      aria-label="Comentarios del equipo"
+      className="outline-none rounded-xl border bg-card p-5 sm:p-6"
+    >
       <h2 className="mb-5 text-lg font-semibold">Comentarios del equipo</h2>
       <TicketCommentForm
         ticketId={ticketId}

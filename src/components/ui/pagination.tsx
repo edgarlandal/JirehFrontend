@@ -12,6 +12,11 @@ export function Pagination({
   onChange: (offset: number) => void;
 }) {
   if (!total) return null;
+  function change(event: React.MouseEvent<HTMLElement>, next: number) {
+    // These buttons unmount while the page loads; move to the list they belong to.
+    event.currentTarget.closest<HTMLElement>("[tabindex='-1']")?.focus();
+    onChange(next);
+  }
   return (
     <nav
       aria-label="Paginación"
@@ -25,14 +30,14 @@ export function Pagination({
         <Button
           variant="outline"
           disabled={offset === 0}
-          onClick={() => onChange(Math.max(0, offset - limit))}
+          onClick={(event) => change(event, Math.max(0, offset - limit))}
         >
           Anterior
         </Button>
         <Button
           variant="outline"
           disabled={offset + limit >= total}
-          onClick={() => onChange(offset + limit)}
+          onClick={(event) => change(event, offset + limit)}
         >
           Siguiente
         </Button>

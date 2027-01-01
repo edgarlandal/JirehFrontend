@@ -7,37 +7,36 @@ import { useMutation } from "@/hooks/use-mutation";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
-import { Notice } from "@/components/ui/feedback";
+import { SaveError } from "@/components/ui/feedback";
 import { AssigneeField } from "./assignee-field";
 import type { Customer, CustomerInput } from "../../domain/entities/customer";
 import { useCrm } from "../hooks/use-crm";
 import { customerStatuses, customerTypes } from "../labels";
-import { requiredText, textValue } from "../form-values";
+import { optionValue, requiredText, textValue } from "../form-values";
 
 export function CustomerForm({
   customer,
   onSaved,
   onCancel,
+  onReload,
 }: {
   customer?: Customer;
   onSaved?: () => void;
   onCancel?: () => void;
+  onReload?: () => void;
 }) {
   const crm = useCrm();
   const user = useSession();
   const router = useRouter();
-  const { run, pending, error } = useMutation();
+  const { run, pending, ...failure } = useMutation();
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     void run(async () => {
       const data: CustomerInput = {
         name: requiredText(form, "name", "Nombre"),
-        customer_type: textValue(
-          form,
-          "customer_type",
-        ) as CustomerInput["customer_type"],
-        status: textValue(form, "status") as CustomerInput["status"],
+        customer_type: optionValue(form, "customer_type", customerTypes),
+        status: optionValue(form, "status", customerStatuses),
         tax_id: textValue(form, "tax_id") || null,
         notes: textValue(form, "notes") || null,
       };
@@ -54,11 +53,12 @@ export function CustomerForm({
   }
   return (
     <form onSubmit={submit} className="max-w-2xl space-y-6 rounded-xl border bg-card p-5 sm:p-6">
-      {error && <Notice>{error}</Notice>}
+      <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
         <Field label="Nombre del cliente">
           <Input
             name="name"
+            autoFocus={Boolean(customer)}
             required
             maxLength={255}
             defaultValue={customer?.name}

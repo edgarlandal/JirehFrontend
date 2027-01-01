@@ -1,25 +1,23 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/feedback";
+import { SaveError } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, Textarea } from "@/components/ui/input";
 import { useMutation } from "@/hooks/use-mutation";
 import { dateValue, requiredText, textValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { AssigneeField } from "./assignee-field";
+import type { CreateFormProps } from "./create-panel";
 
 export function AppointmentForm({
   customerId,
   onSaved,
   onCancel,
-}: {
-  customerId: string;
-  onSaved: () => void;
-  onCancel: () => void;
-}) {
+  onReload,
+}: CreateFormProps & { customerId: string }) {
   const crm = useCrm();
-  const { run, pending, error } = useMutation();
+  const { run, pending, ...failure } = useMutation();
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -45,14 +43,16 @@ export function AppointmentForm({
   return (
     <form
       onSubmit={submit}
+      aria-label="Nueva cita"
       className="mb-8 max-w-2xl space-y-5 rounded-lg border bg-background p-5"
     >
       <h3 className="font-medium">Nueva cita</h3>
-      {error && <Notice>{error}</Notice>}
+      <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
         <Field label="Título">
           <Input
             name="title"
+            autoFocus
             required
             maxLength={255}
             placeholder="Motivo de la cita"

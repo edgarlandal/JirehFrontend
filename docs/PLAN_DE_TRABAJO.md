@@ -12,9 +12,9 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 | Clean Architecture y estructura | Cumple desde la etapa 6 | H1, H2 y H3 resueltos |
 | Límites entre módulos | Cumple desde la etapa 6 | Queda un archivo puente justificado en `AGENTS.md` |
 | shadcn/ui y Tailwind | Cumple | Solo el código sin uso emplea colores ajenos a la marca |
-| Estados y textos | Parcial | Falta poder recargar tras un conflicto (H8) |
-| Accesibilidad | Parcial | El foco se pierde al abrir y cerrar formularios (H7) |
-| TypeScript | Parcial | Seis conversiones `as` sobre datos de formularios (H9) |
+| Estados y textos | Cumple desde la etapa 7 | H8 resuelto |
+| Accesibilidad | Cumple desde la etapa 7 | H7 resuelto; falta probar con un lector de pantalla |
+| TypeScript | Cumple desde la etapa 7 | H9 resuelto |
 | React y Next.js | Cumple desde la etapa 3 | H6 resuelto |
 | Rendimiento | Cumple | Listados paginados y sin una petición por fila |
 | Seguridad de sesión | Cumple | Cookies `HttpOnly`, control de origen y bloqueo entre pestañas |
@@ -203,7 +203,7 @@ refactor: move CRM domain and data access into its module
 - Keep the existing screens and behavior unchanged.
 ```
 
-### Etapa 6. Mover las pantallas del CRM y activar ESLint — lista para revisar
+### Etapa 6. Mover las pantallas del CRM y activar ESLint — subida, pendiente de integrar en `main`
 
 **Rama:** `refactor/crm-presentation-module` · **Resuelve:** H2
 
@@ -224,7 +224,7 @@ refactor: move CRM screens into the CRM module
 - Lint the whole source tree.
 ```
 
-### Etapa 7. Interacción, accesibilidad y conflictos
+### Etapa 7. Interacción, accesibilidad y conflictos — lista para revisar
 
 **Rama:** `fix/form-focus-and-conflicts` · **Resuelve:** H7, H8 y H9
 

@@ -5,22 +5,29 @@ import { useCallback, useEffect, useState } from "react";
 export function useResource<T>(load: (signal: AbortSignal) => Promise<T>) {
   const [version, setVersion] = useState(0);
   const [state, setState] = useState<{
+    load: typeof load;
     data: T | null;
     error: string | null;
     loading: boolean;
-  }>({ data: null, error: null, loading: true });
+  }>({ load, data: null, error: null, loading: true });
 
   useEffect(() => {
     const controller = new AbortController();
     async function fetchData() {
-      setState({ data: null, error: null, loading: true });
+      // A reload keeps the current data on screen, so focus and typed text survive.
+      setState((current) =>
+        current.data !== null && current.load === load
+          ? current
+          : { load, data: null, error: null, loading: true },
+      );
       try {
         const data = await load(controller.signal);
         if (!controller.signal.aborted)
-          setState({ data, error: null, loading: false });
+          setState({ load, data, error: null, loading: false });
       } catch (error) {
         if (!controller.signal.aborted)
           setState({
+            load,
             data: null,
             error:
               error instanceof Error
@@ -35,5 +42,6 @@ export function useResource<T>(load: (signal: AbortSignal) => Promise<T>) {
   }, [load, version]);
 
   const reload = useCallback(() => setVersion((value) => value + 1), []);
-  return { ...state, reload };
+  const { data, error, loading } = state;
+  return { data, error, loading, reload };
 }

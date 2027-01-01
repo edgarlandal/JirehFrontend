@@ -1,11 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Pencil } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Loading, Notice } from "@/components/ui/feedback";
+import { Loading, Notice, SuccessMessage } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useResource } from "@/hooks/use-resource";
@@ -30,11 +30,17 @@ export function CustomerDetail({ id }: { id: string }) {
   const tab = Object.hasOwn(tabs, selected) ? selected : "interacciones";
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
+  const editButton = useRef<HTMLButtonElement>(null);
   const load = useCallback(
     (signal: AbortSignal) => crm.getCustomer(id, signal),
     [crm, id],
   );
   const { data: customer, loading, error, reload } = useResource(load);
+
+  function closeForm() {
+    setEditing(false);
+    editButton.current?.focus();
+  }
 
   return (
     <>
@@ -57,6 +63,7 @@ export function CustomerDetail({ id }: { id: string }) {
               description={customerTypes[customer.customer_type]}
             >
               <Button
+                ref={editButton}
                 variant="outline"
                 onClick={() => {
                   setEditing(!editing);
@@ -67,20 +74,20 @@ export function CustomerDetail({ id }: { id: string }) {
                 {editing ? "Cerrar edición" : "Editar cliente"}
               </Button>
             </PageHeader>
-            {saved && (
-              <p role="status" className="mb-5 text-sm text-emerald-800">
-                Cambios guardados.
-              </p>
-            )}
+            <SuccessMessage className="mb-5">
+              {saved && "Cambios guardados."}
+            </SuccessMessage>
             {editing ? (
               <CustomerForm
+                key={customer.updated_at}
                 customer={customer}
                 onSaved={() => {
-                  setEditing(false);
+                  closeForm();
                   setSaved(true);
                   reload();
                 }}
-                onCancel={() => setEditing(false)}
+                onCancel={closeForm}
+                onReload={reload}
               />
             ) : (
               <div className="grid items-start gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
@@ -142,10 +149,23 @@ export function CustomerDetail({ id }: { id: string }) {
                     ))}
                   </nav>
                   {tab === "interacciones" && (
-                    <InteractionPanel customer={customer} />
+                    <InteractionPanel
+                      customer={customer}
+                      onReloadCustomer={reload}
+                    />
                   )}
-                  {tab === "citas" && <AppointmentPanel customer={customer} />}
-                  {tab === "tickets" && <TicketPanel customer={customer} />}
+                  {tab === "citas" && (
+                    <AppointmentPanel
+                      customer={customer}
+                      onReloadCustomer={reload}
+                    />
+                  )}
+                  {tab === "tickets" && (
+                    <TicketPanel
+                      customer={customer}
+                      onReloadCustomer={reload}
+                    />
+                  )}
                 </div>
               </div>
             )}

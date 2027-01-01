@@ -1,60 +1,43 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Plus } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { EmptyState, Loading, Notice } from "@/components/ui/feedback";
 import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
 import type { Customer } from "../../domain/entities/customer";
 import { useCrm } from "../hooks/use-crm";
+import { CreatePanel } from "./create-panel";
 import { TicketForm } from "./ticket-form";
 import { TicketRow } from "./ticket-row";
 
-export function TicketPanel({ customer }: { customer: Customer }) {
+export function TicketPanel({
+  customer,
+  onReloadCustomer,
+}: {
+  customer: Customer;
+  onReloadCustomer: () => void;
+}) {
   const crm = useCrm();
-  const [creating, setCreating] = useState(false);
   const [offset, setOffset] = useState(0);
-  const [saved, setSaved] = useState(false);
   const load = useCallback(
     (signal: AbortSignal) => crm.listTickets(customer.id, offset, signal),
     [crm, customer.id, offset],
   );
   const { data, error, loading, reload } = useResource(load);
   return (
-    <section aria-label="Tickets">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold">Solicitudes y seguimiento</h2>
-        {!creating && customer.status !== "INACTIVE" && (
-          <Button
-            variant="outline"
-            onClick={() => {
-              setCreating(true);
-              setSaved(false);
-            }}
-          >
-            <Plus size={16} aria-hidden="true" />
-            Nuevo ticket
-          </Button>
-        )}
-      </div>
-      {saved && (
-        <p role="status" className="mb-4 text-sm text-emerald-800">
-          Ticket creado.
-        </p>
-      )}
-      {creating && (
-        <TicketForm
-          customerId={customer.id}
-          onCancel={() => setCreating(false)}
-          onSaved={() => {
-            setCreating(false);
-            setSaved(true);
-            setOffset(0);
-            reload();
-          }}
-        />
-      )}
+    <CreatePanel
+      label="Tickets"
+      title="Solicitudes y seguimiento"
+      action="Nuevo ticket"
+      savedMessage="Ticket creado."
+      canCreate={customer.status !== "INACTIVE"}
+      onSaved={() => {
+        setOffset(0);
+        reload();
+      }}
+      onReload={onReloadCustomer}
+      form={(props) => <TicketForm customerId={customer.id} {...props} />}
+    >
       {loading ? (
         <Loading />
       ) : error ? (
@@ -82,6 +65,6 @@ export function TicketPanel({ customer }: { customer: Customer }) {
           </>
         )
       )}
-    </section>
+    </CreatePanel>
   );
 }

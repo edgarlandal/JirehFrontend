@@ -2,26 +2,23 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/feedback";
+import { SaveError } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useMutation } from "@/hooks/use-mutation";
-import type { Channel } from "../../domain/entities/interaction";
-import { dateValue, requiredText, textValue } from "../form-values";
+import { dateValue, optionValue, requiredText } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { channels, localDateTime } from "../labels";
+import type { CreateFormProps } from "./create-panel";
 
 export function InteractionForm({
   customerId,
   onSaved,
   onCancel,
-}: {
-  customerId: string;
-  onSaved: () => void;
-  onCancel: () => void;
-}) {
+  onReload,
+}: CreateFormProps & { customerId: string }) {
   const crm = useCrm();
-  const { run, pending, error } = useMutation();
+  const { run, pending, ...failure } = useMutation();
   const [initialDate] = useState(localDateTime);
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -29,7 +26,7 @@ export function InteractionForm({
     void run(async () => {
       await crm.createInteraction({
         customer_id: customerId,
-        channel: textValue(form, "channel") as Channel,
+        channel: optionValue(form, "channel", channels),
         summary: requiredText(form, "summary", "Resumen"),
         occurred_at: dateValue(form, "occurred_at"),
       });
@@ -39,14 +36,15 @@ export function InteractionForm({
   return (
     <form
       onSubmit={submit}
+      aria-label="Registrar interacción"
       className="mb-8 max-w-2xl space-y-5 rounded-lg border bg-background p-5"
     >
       <h3 className="font-medium">Registrar interacción</h3>
-      {error && <Notice>{error}</Notice>}
+      <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
           <Field label="Canal">
-            <Select name="channel" defaultValue="CALL">
+            <Select name="channel" autoFocus defaultValue="CALL">
               {Object.entries(channels).map(([key, label]) => (
                 <option value={key} key={key}>
                   {label}

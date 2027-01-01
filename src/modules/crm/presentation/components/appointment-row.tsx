@@ -1,14 +1,15 @@
 "use client";
 
+import { useState } from "react";
 import { MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/feedback";
+import { SaveError, SuccessMessage } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useSession } from "@/modules/auth/client";
-import type { Appointment, AppointmentStatus } from "../../domain/entities/appointment";
-import { textValue } from "../form-values";
+import type { Appointment } from "../../domain/entities/appointment";
+import { optionValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { appointmentStatuses, formatDate } from "../labels";
 
@@ -21,7 +22,8 @@ export function AppointmentRow({
 }) {
   const crm = useCrm();
   const user = useSession();
-  const { run, pending, error } = useMutation();
+  const { run, pending, ...failure } = useMutation();
+  const [saved, setSaved] = useState(false);
   const start = new Date(appointment.starts_at);
   return (
     <li className="flex gap-4 py-5 sm:gap-5">
@@ -75,11 +77,13 @@ export function AppointmentRow({
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
+            setSaved(false);
             void run(async () => {
               await crm.updateAppointmentStatus(
                 appointment.id,
-                textValue(data, "status") as AppointmentStatus,
+                optionValue(data, "status", appointmentStatuses),
               );
+              setSaved(true);
               onSaved();
             });
           }}
@@ -88,6 +92,7 @@ export function AppointmentRow({
           <label>
             <span className="sr-only">Estado de {appointment.title}</span>
             <Select
+              key={appointment.status}
               name="status"
               defaultValue={appointment.status}
               disabled={pending}
@@ -109,11 +114,12 @@ export function AppointmentRow({
             {pending ? "Guardando…" : "Actualizar estado"}
           </Button>
         </form>
-        {error && (
-          <div className="mt-3">
-            <Notice>{error}</Notice>
-          </div>
-        )}
+        <SuccessMessage className="mt-3">
+          {saved && "Estado actualizado."}
+        </SuccessMessage>
+        <div className="mt-3 empty:hidden">
+          <SaveError {...failure} onReload={onSaved} />
+        </div>
       </div>
     </li>
   );

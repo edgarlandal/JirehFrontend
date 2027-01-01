@@ -182,7 +182,7 @@ Al necesitar un componente, toma la primera opción que sirva:
 ### Estados y textos
 
 - Toda vista con datos contempla **carga, error con reintento, vacío y contenido**, con `Loading`, `Notice` y `EmptyState`.
-- Todo envío muestra su estado pendiente, impide el doble envío, confirma el resultado y conserva lo escrito si falla.
+- Todo envío muestra su estado pendiente, impide el doble envío, confirma el resultado con `SuccessMessage` y conserva lo escrito si falla.
 - Textos en español, claros y directos. El botón dice lo que hace («Crear cita») y el error indica cómo resolverlo.
 - Muestra solo datos reales. Si la API no entrega un nombre, usa una descripción honesta como «Miembro del equipo».
 
@@ -192,7 +192,7 @@ El objetivo es WCAG 2.2 AA:
 
 - HTML semántico: `button` para acciones, `Link` para navegar y un solo `h1` por página.
 - Cada campo tiene etiqueta visible o accesible. Los botones de solo icono llevan `aria-label` y los iconos decorativos `aria-hidden`.
-- Todo funciona con teclado y el foco es visible. Al abrir o cerrar un diálogo, el foco se mueve y regresa a su origen.
+- Todo funciona con teclado y el foco es visible. Al abrir un formulario o diálogo, el foco va a su primer campo; al cerrarlo, regresa al control que lo abrió. `CreatePanel` ya lo hace en las listas del CRM.
 - Contraste mínimo de 4.5:1 en texto y 3:1 en controles. El naranja y el celeste de marca no lo cumplen como texto sobre fondo claro.
 - El color siempre acompaña a un texto o icono. Las animaciones respetan `prefers-reduced-motion`.
 
@@ -216,7 +216,7 @@ El objetivo es WCAG 2.2 AA:
 ### TypeScript
 
 - Tipos explícitos en props, contratos y funciones públicas. Deja que TypeScript infiera lo local.
-- Trata los datos de tipo desconocido como `unknown` y compruébalos. Evita `any`, `!` y `as` cuando una comprobación pueda demostrar el tipo.
+- Trata los datos de tipo desconocido como `unknown` y compruébalos. El valor de un `select` se lee con `optionValue`. Evita `any`, `!` y `as` cuando una comprobación pueda demostrar el tipo.
 - Representa estados con uniones literales y mapas `Record`, para que falte a la vista el caso que no se trató.
 - Usa `import type` para tipos e imports absolutos con `@/` entre carpetas principales.
 
@@ -266,7 +266,7 @@ Ante la duda, **falla cerrado**. Ocultar un botón mejora la experiencia, pero l
 ### Integridad
 
 - Tras guardar, vuelve a cargar los datos de la API en lugar de asumir el resultado.
-- Ante un 409, informa que el registro cambió y permite recargarlo.
+- Ante un 409, informa que el registro cambió y permite recargarlo con `SaveError`, avisando de que se pierde lo no guardado.
 - Una escritura que falla siempre se comunica. No la reintentes automáticamente, salvo el reintento tras renovar la sesión.
 - Archiva o cambia el estado en lugar de borrar, igual que la API.
 

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Notice } from "@/components/ui/feedback";
+import { Notice, SuccessMessage } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Textarea } from "@/components/ui/input";
 import { useMutation } from "@/hooks/use-mutation";
@@ -23,6 +23,7 @@ export function TicketCommentForm({
     event.preventDefault();
     const element = event.currentTarget;
     const form = new FormData(element);
+    setSaved(false);
     void run(async () => {
       await crm.addTicketComment(
         ticketId,
@@ -48,11 +49,7 @@ export function TicketCommentForm({
         Comentario interno. Se guardará con tu nombre como autor.
       </p>
       {error && <Notice>{error}</Notice>}
-      {saved && (
-        <p role="status" className="text-sm text-emerald-800">
-          Comentario agregado.
-        </p>
-      )}
+      <SuccessMessage>{saved && "Comentario agregado."}</SuccessMessage>
       <Button type="submit" disabled={pending}>
         {pending ? "Guardando…" : "Agregar comentario"}
       </Button>
