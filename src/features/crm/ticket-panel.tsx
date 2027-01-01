@@ -12,18 +12,18 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
 import { AssigneeField } from "./assignee-field";
-import { crm } from "./";
+import { useCrm, type Customer, type Priority } from "@/modules/crm/client";
 import { formatDate, priorities, ticketStatuses } from "./labels";
 import { requiredText, textValue } from "./form-values";
-import type { Customer, Priority } from "./domain/types";
 
 export function TicketPanel({ customer }: { customer: Customer }) {
+  const crm = useCrm();
   const [creating, setCreating] = useState(false);
   const [offset, setOffset] = useState(0);
   const [saved, setSaved] = useState(false);
   const load = useCallback(
-    (signal: AbortSignal) => crm.tickets(customer.id, offset, signal),
-    [customer.id, offset],
+    (signal: AbortSignal) => crm.listTickets(customer.id, offset, signal),
+    [crm, customer.id, offset],
   );
   const { data, error, loading, reload } = useResource(load);
   return (
@@ -126,6 +126,7 @@ function TicketForm({
   onSaved: () => void;
   onCancel: () => void;
 }) {
+  const crm = useCrm();
   const { run, pending, error } = useMutation();
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

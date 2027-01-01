@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { ticketTransitions } from "@/features/crm/labels";
+import { ticketTransitions } from "@/modules/crm/domain/entities/ticket";
 
 test("a ticket must be resolved before closing and can be reopened", () => {
   expect(ticketTransitions.OPEN).not.toContain("CLOSED");

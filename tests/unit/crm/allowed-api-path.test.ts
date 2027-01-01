@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { httpCrmRepository as crm } from "@/features/crm/infrastructure/http-crm-repository";
 import { isAllowedApiPath } from "@/modules/crm/application/allowed-api-path";
+import { crmUseCases as crm } from "@/modules/crm/infrastructure/crm.container";
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -44,22 +44,22 @@ test("gateway allows every operation the screens use", async () => {
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json({}));
   vi.stubGlobal("fetch", fetchMock);
   const args: { [K in keyof typeof crm]: Parameters<(typeof crm)[K]> } = {
-    customers: ["limit=20"],
-    customer: [id],
+    listCustomers: ["limit=20"],
+    getCustomer: [id],
     createCustomer: [{} as never],
     updateCustomer: [id, {}],
-    interactions: [id, 0],
+    listInteractions: [id, 0],
     createInteraction: [{} as never],
-    appointments: [id, 0],
+    listAppointments: [id, 0],
     createAppointment: [{} as never],
-    updateAppointment: [id, "COMPLETED"],
-    tickets: [id, 0],
-    ticket: [id],
+    updateAppointmentStatus: [id, "COMPLETED"],
+    listTickets: [id, 0],
+    getTicket: [id],
     createTicket: [{} as never],
-    updateTicket: [id, "RESOLVED"],
-    comments: [id, 0],
-    createComment: [id, "Nota"],
-    users: [0],
+    updateTicketStatus: [id, "RESOLVED"],
+    listTicketComments: [id, 0],
+    addTicketComment: [id, "Nota"],
+    listUsers: [0],
   };
   for (const [name, values] of Object.entries(args))
     await (crm[name as keyof typeof crm] as (...input: unknown[]) => Promise<unknown>)(...values);

@@ -84,7 +84,7 @@ src/modules/<modulo>/
     value-objects/       # * valores con reglas propias
     events/              # * eventos del dominio
   application/
-    use-cases/           # una operación por archivo
+    use-cases/           # una operación por archivo (`build<Operación>`); `index.ts` las reúne
     dto/                 # * entrada y salida, con esquemas Zod
     mappers/             # * entidad <-> DTO
     ports/               # * interfaces de servicios externos
@@ -130,7 +130,7 @@ Lo que no lleva `*` es obligatorio. Lo marcado con `*` se crea cuando tiene cont
 - Un módulo se usa desde fuera mediante sus entradas públicas, nunca a través de sus carpetas internas:
   - **`client.ts`**: componentes, hooks, casos de uso y funciones que pueden llegar al navegador. También lo usan las páginas. Por ejemplo, `useSession` viene de `@/modules/auth/client`.
   - **`index.ts`**: manejadores y código que lee cookies o secretos. Lleva `import "server-only"`, así que importarlo desde un componente cliente rompe la compilación.
-- `presentation/` no importa `infrastructure/`. `<modulo>.container.ts` compone los casos de uso, `src/app/providers.tsx` los entrega y los componentes los reciben con un hook, como `useAuth`.
+- `presentation/` no importa `infrastructure/`. `<modulo>.container.ts` compone los casos de uso, `src/app/providers.tsx` los entrega y los componentes los reciben con un hook, como `useAuth` o `useCrm`.
 - `src/shared/` se crea cuando dos o más módulos necesiten la misma pieza, y no conoce ninguno.
 
 ### Recorrido de una operación
@@ -149,9 +149,8 @@ componente ─► caso de uso ─► adaptador HTTP ─► /api/crm/* (Next.js) 
 
 Es situación conocida, no un patrón que copiar:
 
-- **`src/features/crm/`** contiene las pantallas activas del CRM. Para un cambio pequeño respeta su estructura actual. Un módulo nuevo va en `src/modules/`. Migrar estas pantallas es una tarea aparte, sin cambios de comportamiento mezclados.
-- **`src/modules/crm/`** contiene solo el gateway y sus rutas permitidas hasta que se migren las pantallas.
-- **Archivos puente** (`src/features/crm/api.ts`, `src/features/crm/types.ts`, `src/lib/api/paths.ts` y `src/lib/auth/redirect.ts`): conservan imports existentes y no reciben lógica.
+- **`src/features/crm/`** contiene solo las pantallas del CRM; sus datos y reglas viven en `src/modules/crm/` y llegan con `useCrm`. Para un cambio pequeño respeta su estructura actual. Un módulo nuevo va en `src/modules/`. Migrar estas pantallas es una tarea aparte, sin cambios de comportamiento mezclados.
+- **Archivos puente** (`src/lib/api/paths.ts` y `src/lib/auth/redirect.ts`): conservan imports existentes y no reciben lógica.
 - **ESLint** ignora `src/features/` y `src/lib/`. Revisa a mano los límites y las reglas de hooks en esas carpetas.
 
 ## Componentes e interfaz

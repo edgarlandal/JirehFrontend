@@ -1,0 +1,54 @@
+import type { CustomerRepository } from "../../domain/repositories/customer.repository";
+import type { InteractionRepository } from "../../domain/repositories/interaction.repository";
+import type { AppointmentRepository } from "../../domain/repositories/appointment.repository";
+import type { TicketRepository } from "../../domain/repositories/ticket.repository";
+import type { TicketCommentRepository } from "../../domain/repositories/ticket-comment.repository";
+import type { UserRepository } from "../../domain/repositories/user.repository";
+import { buildAddTicketComment } from "./add-ticket-comment.use-case";
+import { buildCreateAppointment } from "./create-appointment.use-case";
+import { buildCreateCustomer } from "./create-customer.use-case";
+import { buildCreateInteraction } from "./create-interaction.use-case";
+import { buildCreateTicket } from "./create-ticket.use-case";
+import { buildGetCustomer } from "./get-customer.use-case";
+import { buildGetTicket } from "./get-ticket.use-case";
+import { buildListAppointments } from "./list-appointments.use-case";
+import { buildListCustomers } from "./list-customers.use-case";
+import { buildListInteractions } from "./list-interactions.use-case";
+import { buildListTicketComments } from "./list-ticket-comments.use-case";
+import { buildListTickets } from "./list-tickets.use-case";
+import { buildListUsers } from "./list-users.use-case";
+import { buildUpdateAppointmentStatus } from "./update-appointment-status.use-case";
+import { buildUpdateCustomer } from "./update-customer.use-case";
+import { buildUpdateTicketStatus } from "./update-ticket-status.use-case";
+
+export interface CrmRepositories {
+  customers: CustomerRepository;
+  interactions: InteractionRepository;
+  appointments: AppointmentRepository;
+  tickets: TicketRepository;
+  comments: TicketCommentRepository;
+  users: UserRepository;
+}
+
+export function createCrmUseCases(repositories: CrmRepositories) {
+  return {
+    listCustomers: buildListCustomers(repositories.customers),
+    getCustomer: buildGetCustomer(repositories.customers),
+    createCustomer: buildCreateCustomer(repositories.customers),
+    updateCustomer: buildUpdateCustomer(repositories.customers),
+    listInteractions: buildListInteractions(repositories.interactions),
+    createInteraction: buildCreateInteraction(repositories.interactions),
+    listAppointments: buildListAppointments(repositories.appointments),
+    createAppointment: buildCreateAppointment(repositories.appointments),
+    updateAppointmentStatus: buildUpdateAppointmentStatus(repositories.appointments),
+    listTickets: buildListTickets(repositories.tickets),
+    getTicket: buildGetTicket(repositories.tickets),
+    createTicket: buildCreateTicket(repositories.tickets),
+    updateTicketStatus: buildUpdateTicketStatus(repositories.tickets),
+    listTicketComments: buildListTicketComments(repositories.comments),
+    addTicketComment: buildAddTicketComment(repositories.comments),
+    listUsers: buildListUsers(repositories.users),
+  };
+}
+
+export type CrmUseCases = ReturnType<typeof createCrmUseCases>;

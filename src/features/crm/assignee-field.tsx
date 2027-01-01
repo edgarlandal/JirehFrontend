@@ -6,8 +6,7 @@ import { useResource } from "@/hooks/use-resource";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/feedback";
-import { crm } from "./";
-import type { User } from "./domain/types";
+import { useCrm, type User } from "@/modules/crm/client";
 
 export function AssigneeField({
   value,
@@ -18,6 +17,7 @@ export function AssigneeField({
   required?: boolean;
   customer?: boolean;
 }) {
+  const crm = useCrm();
   const user = useSession();
   const load = useCallback(
     async (signal: AbortSignal) => {
@@ -25,13 +25,13 @@ export function AssigneeField({
       const users: User[] = [];
       let offset = 0;
       while (true) {
-        const page = await crm.users(offset, signal);
+        const page = await crm.listUsers(offset, signal);
         users.push(...page.items.filter((person) => person.is_active));
         offset += page.limit;
         if (offset >= page.total) return users;
       }
     },
-    [user],
+    [crm, user],
   );
   const { data, loading, error, reload } = useResource(load);
   if (customer && user.role !== "admin")

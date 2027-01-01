@@ -1,5 +1,5 @@
 import type { SessionRepository } from "../../domain/repositories/session.repository";
 
-export function createHasActiveSession(sessions: SessionRepository) {
+export function buildHasActiveSession(sessions: SessionRepository) {
   return (signal?: AbortSignal) => sessions.hasActiveSession(signal);
 }

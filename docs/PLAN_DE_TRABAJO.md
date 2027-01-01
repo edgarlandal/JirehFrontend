@@ -9,7 +9,7 @@ Análisis del 31 de diciembre de 2026 sobre el commit `d8bb0fe` más los cambios
 | Sección de AGENTS.md | Estado | Motivo principal |
 | --- | --- | --- |
 | Tecnologías y peticiones HTTP | Cumple desde la etapa 2 | Drizzle y `pg` eliminados |
-| Clean Architecture y estructura | **No cumple** | Falta H2; H1 y H3 resueltos |
+| Clean Architecture y estructura | Parcial | Faltan las pantallas de H2 (etapa 6); H1 y H3 resueltos |
 | Límites entre módulos | Parcial | Los archivos puente importan carpetas internas |
 | shadcn/ui y Tailwind | Cumple | Solo el código sin uso emplea colores ajenos a la marca |
 | Estados y textos | Parcial | Falta poder recargar tras un conflicto (H8) |
@@ -161,7 +161,7 @@ fix: restrict the CRM gateway to the operations in use
 - Cover allowed and rejected operations with tests.
 ```
 
-### Etapa 4. Autenticación con la estructura estándar — lista para revisar
+### Etapa 4. Autenticación con la estructura estándar — subida, pendiente de integrar en `main`
 
 **Rama:** `refactor/auth-module-structure` · **Resuelve:** H3 · **Requiere:** D2
 
@@ -183,7 +183,7 @@ refactor: align the auth module with the standard structure
 - Organize auth components and hooks by responsibility.
 ```
 
-### Etapa 5. Mover la lógica del CRM a su módulo
+### Etapa 5. Mover la lógica del CRM a su módulo — lista para revisar
 
 **Rama:** `refactor/crm-core-module` · **Resuelve:** parte de H2
 

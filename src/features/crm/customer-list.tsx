@@ -11,10 +11,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useResource } from "@/hooks/use-resource";
-import { crm } from "./";
+import { useCrm } from "@/modules/crm/client";
 import { customerStatuses, customerTypes } from "./labels";
 
 export function CustomerList() {
+  const crm = useCrm();
   const params = useSearchParams();
   const router = useRouter();
   const search = (params.get("search") ?? "").slice(0, 255);
@@ -32,8 +33,8 @@ export function CustomerList() {
   if (status) query.set("status", status);
   const queryString = query.toString();
   const load = useCallback(
-    (signal: AbortSignal) => crm.customers(queryString, signal),
-    [queryString],
+    (signal: AbortSignal) => crm.listCustomers(queryString, signal),
+    [crm, queryString],
   );
   const { data, loading, error, reload } = useResource(load);
 

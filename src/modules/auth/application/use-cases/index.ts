@@ -1,17 +1,17 @@
 import type { SessionRepository } from "../../domain/repositories/session.repository";
-import { createGetCurrentUser } from "./get-current-user.use-case";
-import { createHasActiveSession } from "./has-active-session.use-case";
-import { createRegister } from "./register.use-case";
-import { createSignIn } from "./sign-in.use-case";
-import { createSignOut } from "./sign-out.use-case";
+import { buildGetCurrentUser } from "./get-current-user.use-case";
+import { buildHasActiveSession } from "./has-active-session.use-case";
+import { buildRegister } from "./register.use-case";
+import { buildSignIn } from "./sign-in.use-case";
+import { buildSignOut } from "./sign-out.use-case";
 
 export function createAuthUseCases(sessions: SessionRepository) {
   return {
-    getCurrentUser: createGetCurrentUser(sessions),
-    hasActiveSession: createHasActiveSession(sessions),
-    signIn: createSignIn(sessions),
-    signOut: createSignOut(sessions),
-    register: createRegister(sessions),
+    getCurrentUser: buildGetCurrentUser(sessions),
+    hasActiveSession: buildHasActiveSession(sessions),
+    signIn: buildSignIn(sessions),
+    signOut: buildSignOut(sessions),
+    register: buildRegister(sessions),
   };
 }
 

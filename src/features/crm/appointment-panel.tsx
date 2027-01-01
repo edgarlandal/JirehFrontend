@@ -12,18 +12,18 @@ import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
 import { useSession } from "@/modules/auth/client";
 import { AssigneeField } from "./assignee-field";
-import { crm } from "./";
+import { useCrm, type Appointment, type AppointmentStatus, type Customer } from "@/modules/crm/client";
 import { appointmentStatuses, formatDate } from "./labels";
 import { dateValue, requiredText, textValue } from "./form-values";
-import type { Appointment, AppointmentStatus, Customer } from "./domain/types";
 
 export function AppointmentPanel({ customer }: { customer: Customer }) {
+  const crm = useCrm();
   const [creating, setCreating] = useState(false);
   const [offset, setOffset] = useState(0);
   const [saved, setSaved] = useState(false);
   const load = useCallback(
-    (signal: AbortSignal) => crm.appointments(customer.id, offset, signal),
-    [customer.id, offset],
+    (signal: AbortSignal) => crm.listAppointments(customer.id, offset, signal),
+    [crm, customer.id, offset],
   );
   const { data, error, loading, reload } = useResource(load);
   return (
@@ -102,6 +102,7 @@ function AppointmentRow({
   appointment: Appointment;
   onSaved: () => void;
 }) {
+  const crm = useCrm();
   const user = useSession();
   const { run, pending, error } = useMutation();
   const start = new Date(appointment.starts_at);
@@ -158,7 +159,7 @@ function AppointmentRow({
             event.preventDefault();
             const data = new FormData(event.currentTarget);
             void run(async () => {
-              await crm.updateAppointment(
+              await crm.updateAppointmentStatus(
                 appointment.id,
                 textValue(data, "status") as AppointmentStatus,
               );
@@ -210,6 +211,7 @@ function AppointmentForm({
   onSaved: () => void;
   onCancel: () => void;
 }) {
+  const crm = useCrm();
   const { run, pending, error } = useMutation();
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

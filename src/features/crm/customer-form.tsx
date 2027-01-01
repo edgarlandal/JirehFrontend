@@ -9,10 +9,9 @@ import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { Notice } from "@/components/ui/feedback";
 import { AssigneeField } from "./assignee-field";
-import { crm } from "./";
+import { useCrm, type Customer, type CustomerInput } from "@/modules/crm/client";
 import { customerStatuses, customerTypes } from "./labels";
 import { requiredText, textValue } from "./form-values";
-import type { Customer, CustomerInput } from "./domain/types";
 
 export function CustomerForm({
   customer,
@@ -23,6 +22,7 @@ export function CustomerForm({
   onSaved?: () => void;
   onCancel?: () => void;
 }) {
+  const crm = useCrm();
   const user = useSession();
   const router = useRouter();
   const { run, pending, error } = useMutation();

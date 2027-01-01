@@ -14,15 +14,13 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
 import { cn } from "@/lib/utils";
-import { crm } from "./";
+import { ticketTransitions, useCrm, type TicketStatus } from "@/modules/crm/client";
 import {
   formatDate,
   priorities,
   ticketStatuses,
-  ticketTransitions,
 } from "./labels";
 import { requiredText, textValue } from "./form-values";
-import type { TicketStatus } from "./domain/types";
 
 export function TicketDetail({
   customerId,
@@ -31,14 +29,15 @@ export function TicketDetail({
   customerId: string;
   ticketId: string;
 }) {
+  const crm = useCrm();
   const load = useCallback(
     async (signal: AbortSignal) => {
-      const ticket = await crm.ticket(ticketId, signal);
+      const ticket = await crm.getTicket(ticketId, signal);
       if (ticket.customer_id !== customerId)
         throw new Error("Este ticket no pertenece al cliente seleccionado.");
       return ticket;
     },
-    [customerId, ticketId],
+    [crm, customerId, ticketId],
   );
   const { data: ticket, loading, error, reload } = useResource(load);
   const mutation = useMutation();
@@ -81,7 +80,7 @@ export function TicketDetail({
                   event.preventDefault();
                   const form = new FormData(event.currentTarget);
                   void mutation.run(async () => {
-                    await crm.updateTicket(
+                    await crm.updateTicketStatus(
                       ticketId,
                       textValue(form, "status") as TicketStatus,
                     );
@@ -137,12 +136,13 @@ export function TicketDetail({
 }
 
 function Comments({ ticketId }: { ticketId: string }) {
+  const crm = useCrm();
   const user = useSession();
   const [offset, setOffset] = useState(0);
   const [saved, setSaved] = useState(false);
   const load = useCallback(
-    (signal: AbortSignal) => crm.comments(ticketId, offset, signal),
-    [ticketId, offset],
+    (signal: AbortSignal) => crm.listTicketComments(ticketId, offset, signal),
+    [crm, ticketId, offset],
   );
   const { data, error, loading, reload } = useResource(load);
   const mutation = useMutation();
@@ -151,7 +151,7 @@ function Comments({ ticketId }: { ticketId: string }) {
     const element = event.currentTarget;
     const form = new FormData(element);
     void mutation.run(async () => {
-      await crm.createComment(
+      await crm.addTicketComment(
         ticketId,
         requiredText(form, "body", "Comentario"),
       );

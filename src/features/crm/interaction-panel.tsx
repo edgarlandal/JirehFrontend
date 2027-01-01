@@ -17,10 +17,9 @@ import { EmptyState, Loading, Notice } from "@/components/ui/feedback";
 import { Pagination } from "@/components/ui/pagination";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
-import { crm } from "./";
+import { useCrm, type Channel, type Customer } from "@/modules/crm/client";
 import { channels, formatDate, localDateTime } from "./labels";
 import { dateValue, requiredText, textValue } from "./form-values";
-import type { Channel, Customer } from "./domain/types";
 
 const channelIcons: Record<Channel, LucideIcon> = {
   CALL: Phone,
@@ -31,12 +30,13 @@ const channelIcons: Record<Channel, LucideIcon> = {
 };
 
 export function InteractionPanel({ customer }: { customer: Customer }) {
+  const crm = useCrm();
   const [creating, setCreating] = useState(false);
   const [offset, setOffset] = useState(0);
   const [saved, setSaved] = useState(false);
   const load = useCallback(
-    (signal: AbortSignal) => crm.interactions(customer.id, offset, signal),
-    [customer.id, offset],
+    (signal: AbortSignal) => crm.listInteractions(customer.id, offset, signal),
+    [crm, customer.id, offset],
   );
   const { data, error, loading, reload } = useResource(load);
   return (
@@ -141,6 +141,7 @@ function InteractionForm({
   onSaved: () => void;
   onCancel: () => void;
 }) {
+  const crm = useCrm();
   const { run, pending, error } = useMutation();
   const [initialDate] = useState(localDateTime);
   function submit(event: React.FormEvent<HTMLFormElement>) {

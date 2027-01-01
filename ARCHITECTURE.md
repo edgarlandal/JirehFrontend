@@ -12,8 +12,8 @@ src/
 │   └── globals.css              # tokens de diseño
 ├── modules/
 │   ├── auth/                    # sesión, acceso y registro
-│   └── crm/                     # gateway y rutas permitidas
-├── features/crm/                # pantallas y datos del CRM, pendientes de migrar
+│   └── crm/                     # entidades, casos de uso, acceso a datos y gateway
+├── features/crm/                # pantallas del CRM, pendientes de migrar
 ├── components/                  # menú y componentes de shadcn/ui
 ├── hooks/                       # carga de datos y envío de formularios
 ├── lib/                         # transporte HTTP y cookies
@@ -25,7 +25,7 @@ tests/{unit,integration,e2e}/
 
 Las dependencias apuntan hacia dentro: presentación e infraestructura conocen aplicación y dominio; aplicación conoce dominio y puertos; dominio no depende de Next.js ni de React. Cada módulo tiene dos entradas públicas: `index.ts` para código de servidor y `client.ts` para lo que puede llegar al navegador.
 
-`src/app/providers.tsx` entrega a los componentes los casos de uso que compone `auth.container.ts`; los componentes los obtienen con `useAuth` y no conocen HTTP.
+`src/app/providers.tsx` entrega a los componentes los casos de uso que compone el contenedor de cada módulo; los componentes los obtienen con `useAuth` y `useCrm` y no conocen HTTP.
 
 ## Flujo de datos
 

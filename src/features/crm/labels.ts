@@ -1,5 +1,3 @@
-import type { TicketStatus } from "./domain/types";
-
 export const customerStatuses = {
   PROSPECT: "Prospecto",
   ACTIVE: "Activo",
@@ -31,15 +29,6 @@ export const priorities = {
   NORMAL: "Normal",
   HIGH: "Alta",
   URGENT: "Urgente",
-};
-
-// Mirrors the backend's allowed transitions; the API still validates each change.
-export const ticketTransitions: Record<TicketStatus, TicketStatus[]> = {
-  OPEN: ["IN_PROGRESS", "WAITING_CUSTOMER", "RESOLVED"],
-  IN_PROGRESS: ["WAITING_CUSTOMER", "RESOLVED"],
-  WAITING_CUSTOMER: ["IN_PROGRESS", "RESOLVED"],
-  RESOLVED: ["CLOSED", "OPEN"],
-  CLOSED: ["OPEN"],
 };
 
 export function formatDate(value: string) {

@@ -1,5 +1,5 @@
 import type { SessionRepository } from "../../domain/repositories/session.repository";
 
-export function createSignOut(sessions: SessionRepository) {
+export function buildSignOut(sessions: SessionRepository) {
   return () => sessions.signOut();
 }

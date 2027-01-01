@@ -10,7 +10,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useResource } from "@/hooks/use-resource";
 import { cn } from "@/lib/utils";
-import { crm } from "./";
+import { useCrm } from "@/modules/crm/client";
 import { customerStatuses, customerTypes } from "./labels";
 import { CustomerForm } from "./customer-form";
 import { InteractionPanel } from "./interaction-panel";
@@ -24,14 +24,15 @@ const tabs = {
 };
 
 export function CustomerDetail({ id }: { id: string }) {
+  const crm = useCrm();
   const params = useSearchParams();
   const selected = params.get("tab") ?? "interacciones";
   const tab = Object.hasOwn(tabs, selected) ? selected : "interacciones";
   const [editing, setEditing] = useState(false);
   const [saved, setSaved] = useState(false);
   const load = useCallback(
-    (signal: AbortSignal) => crm.customer(id, signal),
-    [id],
+    (signal: AbortSignal) => crm.getCustomer(id, signal),
+    [crm, id],
   );
   const { data: customer, loading, error, reload } = useResource(load);
 

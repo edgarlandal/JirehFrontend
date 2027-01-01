@@ -1,5 +1,5 @@
 import type { SessionRepository } from "../../domain/repositories/session.repository";
 
-export function createGetCurrentUser(sessions: SessionRepository) {
+export function buildGetCurrentUser(sessions: SessionRepository) {
   return (signal?: AbortSignal) => sessions.getCurrentUser(signal);
 }
