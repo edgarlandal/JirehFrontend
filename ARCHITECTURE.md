@@ -7,7 +7,7 @@ src/
 ├── app/                         # Next.js: rutas, Server Components y Server Actions
 │   ├── (marketing)/             # páginas públicas
 │   ├── (dashboard)/clientes/    # UI del CRM
-│   ├── api/clientes/            # HTTP del contexto CRM
+│   ├── api/crm/                 # gateway del CRM hacia FastAPI
 │   ├── api/auth/                # endpoints de sesión existentes
 │   ├── layout.tsx
 │   └── providers.tsx
