@@ -1,0 +1,4 @@
+ALTER TABLE "crm_appointments" ADD CONSTRAINT "crm_appointments_customer_id_crm_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."crm_customers"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "crm_interactions" ADD CONSTRAINT "crm_interactions_customer_id_crm_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."crm_customers"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "crm_ticket_comments" ADD CONSTRAINT "crm_ticket_comments_ticket_id_crm_tickets_id_fk" FOREIGN KEY ("ticket_id") REFERENCES "public"."crm_tickets"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
+ALTER TABLE "crm_tickets" ADD CONSTRAINT "crm_tickets_customer_id_crm_customers_id_fk" FOREIGN KEY ("customer_id") REFERENCES "public"."crm_customers"("id") ON DELETE cascade ON UPDATE no action;
