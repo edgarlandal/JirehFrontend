@@ -1,7 +1,9 @@
-import type { Customer } from "../entities/customer.entity";
+import type { Customer, CustomerInput } from "../entities/customer";
+import type { Page } from "../entities/record";
 
 export interface CustomerRepository {
-  save(customer: Customer): Promise<void>;
-  findById(id: string): Promise<Customer | null>;
-  findAll(): Promise<Customer[]>;
+  list(query: string, signal?: AbortSignal): Promise<Page<Customer>>;
+  get(id: string, signal?: AbortSignal): Promise<Customer>;
+  create(data: CustomerInput): Promise<Customer>;
+  update(id: string, data: Partial<CustomerInput>): Promise<Customer>;
 }

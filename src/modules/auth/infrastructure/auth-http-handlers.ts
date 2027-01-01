@@ -1,3 +1,4 @@
+import "server-only";
 import { cookies } from "next/headers";
 import { backendFetch, isSameOrigin, jsonResponse, unavailableResponse } from "@/lib/api/backend";
 import { ACCESS_COOKIE, clearTokens, isTokens, REFRESH_COOKIE, saveTokens } from "@/lib/auth/cookies";

@@ -1,15 +1,128 @@
-import type { FormHTMLAttributes } from "react";
+"use client";
 
-type CustomerFormProps = {
-  action: NonNullable<FormHTMLAttributes<HTMLFormElement>["action"]>;
-};
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useSession } from "@/modules/auth/client";
+import { useMutation } from "@/hooks/use-mutation";
+import { Button } from "@/components/ui/button";
+import { Field } from "@/components/ui/field";
+import { Input, Select, Textarea } from "@/components/ui/input";
+import { SaveError } from "@/components/ui/feedback";
+import { AssigneeField } from "./assignee-field";
+import type { Customer, CustomerInput } from "../../domain/entities/customer";
+import { useCrm } from "../hooks/use-crm";
+import { customerStatuses, customerTypes } from "../labels";
+import { optionValue, requiredText, textValue } from "../form-values";
 
-export function CustomerForm({ action }: CustomerFormProps) {
-  return <form action={action} className="grid gap-3 rounded-xl border bg-white p-5 sm:grid-cols-2 lg:grid-cols-5">
-    <label className="text-sm">Nombre<input className="mt-1 w-full rounded border px-3 py-2" name="name" required maxLength={255} /></label>
-    <label className="text-sm">Tipo<select className="mt-1 w-full rounded border px-3 py-2" name="customerType"><option value="PERSON">Persona</option><option value="COMPANY">Empresa</option></select></label>
-    <label className="text-sm">RFC / Identificación<input className="mt-1 w-full rounded border px-3 py-2" name="taxId" /></label>
-    <label className="text-sm">Notas<input className="mt-1 w-full rounded border px-3 py-2" name="notes" /></label>
-    <button className="self-end rounded bg-slate-900 px-4 py-2 text-white" type="submit">Crear cliente</button>
-  </form>;
+export function CustomerForm({
+  customer,
+  onSaved,
+  onCancel,
+  onReload,
+}: {
+  customer?: Customer;
+  onSaved?: () => void;
+  onCancel?: () => void;
+  onReload?: () => void;
+}) {
+  const crm = useCrm();
+  const user = useSession();
+  const router = useRouter();
+  const { run, pending, ...failure } = useMutation();
+  function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    void run(async () => {
+      const data: CustomerInput = {
+        name: requiredText(form, "name", "Nombre"),
+        customer_type: optionValue(form, "customer_type", customerTypes),
+        status: optionValue(form, "status", customerStatuses),
+        tax_id: textValue(form, "tax_id") || null,
+        notes: textValue(form, "notes") || null,
+      };
+      if (user.role === "admin")
+        data.assigned_to_id = textValue(form, "assigned_to_id") || null;
+      if (customer) {
+        await crm.updateCustomer(customer.id, data);
+        onSaved?.();
+      } else {
+        const created = await crm.createCustomer(data);
+        router.push(`/clientes/${created.id}`);
+      }
+    });
+  }
+  return (
+    <form onSubmit={submit} className="max-w-2xl space-y-6 rounded-xl border bg-card p-5 sm:p-6">
+      <SaveError {...failure} onReload={onReload} />
+      <fieldset disabled={pending} className="space-y-5">
+        <Field label="Nombre del cliente">
+          <Input
+            name="name"
+            autoFocus={Boolean(customer)}
+            required
+            maxLength={255}
+            defaultValue={customer?.name}
+            placeholder="Nombre de la persona o empresa"
+          />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Tipo de cliente">
+            <Select
+              name="customer_type"
+              defaultValue={customer?.customer_type ?? "COMPANY"}
+            >
+              {Object.entries(customerTypes).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Estado">
+            <Select name="status" defaultValue={customer?.status ?? "PROSPECT"}>
+              {Object.entries(customerStatuses).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        </div>
+        <Field label="Identificador fiscal (opcional)">
+          <Input
+            name="tax_id"
+            maxLength={64}
+            defaultValue={customer?.tax_id ?? ""}
+          />
+        </Field>
+        <AssigneeField customer value={customer?.assigned_to_id} />
+        <Field label="Notas (opcional)">
+          <Textarea
+            name="notes"
+            maxLength={20000}
+            defaultValue={customer?.notes ?? ""}
+            placeholder="Contexto útil para el equipo"
+          />
+        </Field>
+        <div className="flex flex-wrap gap-3 border-t pt-5">
+          <Button type="submit">
+            {pending
+              ? "Guardando…"
+              : customer
+                ? "Guardar cambios"
+                : "Crear cliente"}
+          </Button>
+          {onCancel ? (
+            <Button type="button" variant="outline" onClick={onCancel}>
+              Cancelar
+            </Button>
+          ) : (
+            <Button variant="outline" asChild>
+              <Link href="/clientes">Cancelar</Link>
+            </Button>
+          )}
+        </div>
+      </fieldset>
+    </form>
+  );
 }

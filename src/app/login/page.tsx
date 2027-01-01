@@ -1,4 +1,4 @@
-import { AuthLayout, LoginForm, safeReturnPath } from "@/modules/auth";
+import { AuthLayout, LoginForm, safeReturnPath } from "@/modules/auth/client";
 
 export const metadata = { title: "Iniciar sesión" };
 

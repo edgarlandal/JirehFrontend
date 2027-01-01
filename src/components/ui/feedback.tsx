@@ -1,13 +1,16 @@
 import type { ReactNode } from "react";
 import { AlertCircle, Inbox } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
 export function Notice({
   children,
   onRetry,
+  retryLabel = "Reintentar",
 }: {
   children: ReactNode;
   onRetry?: () => void;
+  retryLabel?: string;
 }) {
   return (
     <div
@@ -18,12 +21,57 @@ export function Notice({
       <div className="min-w-0 flex-1">{children}</div>
       {onRetry && (
         <Button type="button" variant="outline" onClick={onRetry}>
-          Reintentar
+          {retryLabel}
         </Button>
       )}
     </div>
   );
 }
+/** Result of a failed save. A conflict offers to reload the record when the caller can. */
+export function SaveError({
+  error,
+  conflict,
+  dismiss,
+  onReload,
+}: {
+  error: string | null;
+  conflict: boolean;
+  dismiss: () => void;
+  onReload?: () => void;
+}) {
+  if (!error) return null;
+  if (!conflict || !onReload) return <Notice>{error}</Notice>;
+  return (
+    <Notice
+      retryLabel="Recargar"
+      onRetry={() => {
+        dismiss();
+        onReload();
+      }}
+    >
+      {error} Al recargar se perderán los cambios sin guardar.
+    </Notice>
+  );
+}
+
+/** Stays mounted while empty so screen readers announce the message when it appears. */
+export function SuccessMessage({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <p
+      role="status"
+      className={cn("text-sm text-emerald-800 empty:sr-only", className)}
+    >
+      {children}
+    </p>
+  );
+}
+
 export function Loading() {
   return (
     <div role="status" className="space-y-4 py-8">

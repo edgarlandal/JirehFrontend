@@ -1,15 +1,16 @@
-import "server-only";
-import { InMemoryEventBus } from "@/shared/infrastructure/event-bus";
-import { DrizzleCustomerRepository } from "./persistence/drizzle-customer.repository";
-import { CreateCustomerUseCase } from "../application/use-cases/create-customer.use-case";
-import { GetCustomerUseCase } from "../application/use-cases/get-customer.use-case";
-import { ListCustomersUseCase } from "../application/use-cases/list-customers.use-case";
+import { createCrmUseCases } from "../application/use-cases";
+import { httpAppointmentRepository } from "./http-appointment.repository";
+import { httpCustomerRepository } from "./http-customer.repository";
+import { httpInteractionRepository } from "./http-interaction.repository";
+import { httpTicketRepository } from "./http-ticket.repository";
+import { httpTicketCommentRepository } from "./http-ticket-comment.repository";
+import { httpUserRepository } from "./http-user.repository";
 
-const repository = new DrizzleCustomerRepository();
-const eventBus = new InMemoryEventBus();
-
-export const crmContainer = {
-  createCustomer: new CreateCustomerUseCase(repository, eventBus),
-  getCustomer: new GetCustomerUseCase(repository),
-  listCustomers: new ListCustomersUseCase(repository),
-};
+export const crmUseCases = createCrmUseCases({
+  customers: httpCustomerRepository,
+  interactions: httpInteractionRepository,
+  appointments: httpAppointmentRepository,
+  tickets: httpTicketRepository,
+  comments: httpTicketCommentRepository,
+  users: httpUserRepository,
+});

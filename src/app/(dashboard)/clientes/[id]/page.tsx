@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { CustomerDetail } from "@/features/crm/customer-detail";
+import { CustomerDetail } from "@/modules/crm/client";
 
 export const metadata = { title: "Ficha del cliente" };
 export default async function CustomerPage({

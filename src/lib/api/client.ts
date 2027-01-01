@@ -93,14 +93,13 @@ export async function request<T>(
   }
 }
 
+/** For visitors without a session: a 401 is an answer, so it neither renews nor redirects. */
 export async function publicRequest<T>(
   path: string,
-  body: unknown,
+  init: RequestInit = {},
 ): Promise<T> {
   try {
-    return await readResponse<T>(
-      await send(path, { method: "POST", body: JSON.stringify(body) }),
-    );
+    return await readResponse<T>(await send(path, init));
   } catch (error) {
     if (error instanceof ApiError) throw error;
     throw new ApiError("No pudimos conectar. Intenta nuevamente.", 0);

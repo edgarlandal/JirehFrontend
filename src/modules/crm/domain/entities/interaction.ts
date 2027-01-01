@@ -1,0 +1,12 @@
+import type { RecordDates } from "./record";
+
+export type Channel = "CALL" | "EMAIL" | "WHATSAPP" | "MEETING" | "NOTE";
+export interface InteractionInput {
+  customer_id: string;
+  channel: Channel;
+  summary: string;
+  occurred_at: string;
+}
+export interface Interaction extends RecordDates, InteractionInput {
+  created_by_id: string;
+}

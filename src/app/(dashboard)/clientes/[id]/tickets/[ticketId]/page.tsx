@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { TicketDetail } from "@/features/crm/ticket-detail";
+import { TicketDetail } from "@/modules/crm/client";
 
 export const metadata = { title: "Ticket" };
 export default async function TicketPage({

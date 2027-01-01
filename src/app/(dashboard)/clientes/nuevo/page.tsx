@@ -1,5 +1,5 @@
 import { PageHeader } from "@/components/ui/page-header";
-import { CustomerForm } from "@/features/crm/customer-form";
+import { CustomerForm } from "@/modules/crm/client";
 
 export const metadata = { title: "Nuevo cliente" };
 export default function NewCustomerPage() {
