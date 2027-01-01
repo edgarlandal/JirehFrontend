@@ -52,7 +52,7 @@ export function CustomerForm({
     });
   }
   return (
-    <form onSubmit={submit} className="max-w-2xl space-y-6">
+    <form onSubmit={submit} className="max-w-2xl space-y-6 rounded-xl border bg-card p-5 sm:p-6">
       {error && <Notice>{error}</Notice>}
       <fieldset disabled={pending} className="space-y-5">
         <Field label="Nombre del cliente">

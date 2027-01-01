@@ -1,4 +1,13 @@
 import type { ReactNode } from "react";
+import { Brand } from "@/components/ui/brand";
+
+const bars = [
+  "h-[22%] bg-brand-cobalt",
+  "h-[38%] bg-linear-to-t from-brand-cobalt to-brand-cyan",
+  "h-[56%] bg-linear-to-t from-brand-cobalt to-brand-cyan",
+  "h-[76%] bg-brand-cyan",
+  "h-full bg-brand-orange",
+];
 
 export function AuthLayout({
   title,
@@ -10,37 +19,31 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   return (
-    <main className="grid min-h-dvh lg:grid-cols-2">
-      <section className="brand-gradient-top hidden flex-col justify-between bg-primary p-14 text-primary-foreground lg:flex">
-        <div className="flex items-center gap-3 text-xl font-semibold">
-          <span className="flex size-10 items-center justify-center rounded-lg border border-white/30">
-            J
-          </span>
-          <span className="brand-wordmark">Jireh</span>
-        </div>
-        <div className="max-w-md">
-          <h2 className="text-4xl font-semibold leading-tight tracking-tight">
+    <main className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
+      <section className="flex flex-col bg-brand-navy px-6 py-5 text-brand-off-white lg:px-14 lg:pt-14 lg:pb-0">
+        <Brand />
+        <div className="mt-16 hidden max-w-md lg:block">
+          <p className="text-4xl font-semibold leading-tight tracking-tight">
             Cada cliente.
             <br />
             Todo su seguimiento.
-          </h2>
-          <p className="mt-6 text-base leading-7 text-white/70">
+          </p>
+          <p className="mt-5 text-base leading-7 text-white/75">
             Clientes, conversaciones, citas y tickets en un mismo lugar para tu
             equipo.
           </p>
-          <div className="mt-10 space-y-4 border-t border-white/20 pt-6 text-sm text-white/80">
-            <p>Una ficha para cada cliente.</p>
-            <p>Responsables claros en cada cita.</p>
-            <p>El contexto de cada ticket, siempre a mano.</p>
-          </div>
         </div>
-        <p className="text-xs text-white/60">Tu espacio de trabajo</p>
+        <div
+          aria-hidden="true"
+          className="mt-14 hidden min-h-48 flex-1 items-end gap-4 lg:flex"
+        >
+          {bars.map((bar) => (
+            <div key={bar} className={`flex-1 ${bar}`} />
+          ))}
+        </div>
       </section>
-      <section className="flex items-center justify-center px-6 py-14">
+      <section className="flex items-start justify-center px-6 py-12 lg:items-center">
         <div className="w-full max-w-sm">
-          <p className="mb-10 inline-flex rounded-lg bg-primary px-3 py-2 text-xl font-semibold lg:hidden">
-            <span className="brand-wordmark">Jireh</span>
-          </p>
           <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
           <p className="mt-3 mb-8 text-sm leading-6 text-muted-foreground">
             {description}

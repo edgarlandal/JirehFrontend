@@ -5,6 +5,7 @@ import { Users, LogOut } from "lucide-react";
 import { useSession } from "@/features/auth/session-provider";
 import { publicRequest, withSessionLock } from "@/lib/api/client";
 import { useMutation } from "@/hooks/use-mutation";
+import { Brand } from "./ui/brand";
 import { Button } from "./ui/button";
 import { Notice } from "./ui/feedback";
 
@@ -32,59 +33,59 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         Saltar al contenido
       </a>
-      <aside className="flex flex-col border-b bg-muted/40 lg:sticky lg:top-0 lg:h-dvh lg:border-r lg:border-b-0">
-        <div className="brand-gradient-top flex items-center justify-between bg-primary px-5 py-5 text-primary-foreground lg:px-6 lg:py-8">
-          <Link
-            href="/clientes"
-            className="flex items-center gap-3 text-xl font-semibold tracking-tight"
-          >
-            <span className="flex size-9 items-center justify-center rounded-lg border border-white/30 text-base">
-              J
-            </span>
-            <span className="brand-wordmark">Jireh</span>
-          </Link>
-          <span className="text-xs text-primary-foreground/70 lg:hidden">
-            CRM
-          </span>
-        </div>
-        <nav aria-label="Navegación principal" className="px-3 pb-4 lg:pt-2">
+      <aside className="on-navy flex flex-wrap items-center gap-x-2 bg-brand-navy px-4 py-3 text-brand-off-white lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:flex-nowrap lg:items-stretch lg:px-0 lg:py-8">
+        <Link
+          href="/clientes"
+          aria-label="Jireh, ir a clientes"
+          className="lg:mx-6"
+        >
+          <Brand />
+        </Link>
+        <nav
+          aria-label="Navegación principal"
+          className="ml-auto lg:mt-10 lg:ml-0"
+        >
           <Link
             href="/clientes"
             aria-current="page"
-            className="flex items-center gap-3 rounded-lg bg-background px-3 py-3 text-sm font-medium ring-1 ring-border"
+            className="flex min-h-11 items-center gap-3 border-b-3 border-brand-orange px-3 text-sm font-medium lg:border-b-0 lg:border-l-4 lg:bg-white/10 lg:px-5"
           >
             <Users size={18} aria-hidden="true" />
             Clientes
           </Link>
         </nav>
-        <div className="flex items-center gap-3 border-t px-5 py-4 lg:mt-auto lg:block lg:px-6 lg:py-6">
-          <div className="min-w-0 flex-1">
+        <div className="flex items-center lg:mt-auto lg:block lg:border-t lg:border-white/15 lg:px-6 lg:pt-6">
+          <div className="hidden min-w-0 lg:block">
             <p className="truncate text-sm font-medium">
               {user.firstname} {user.lastname}
             </p>
-            <p className="mt-1 truncate text-xs text-muted-foreground">
-              {user.email}
-            </p>
-            <p className="mt-2 hidden text-xs text-muted-foreground lg:block">
+            <p className="mt-1 truncate text-xs text-white/75">{user.email}</p>
+            <p className="mt-1 text-xs text-white/75">
               {user.role === "admin" ? "Administrador" : "Miembro del equipo"}
             </p>
           </div>
           <Button
             variant="ghost"
-            className="shrink-0 lg:mt-4 lg:w-full lg:justify-start"
+            className="h-11 hover:bg-white/10 hover:text-white lg:mt-4 lg:-ml-3 lg:w-full lg:justify-start"
             disabled={pending}
             onClick={logout}
           >
             <LogOut size={16} aria-hidden="true" />
-            {pending ? "Saliendo…" : "Cerrar sesión"}
+            <span className="sr-only sm:not-sr-only">
+              {pending ? "Saliendo…" : "Cerrar sesión"}
+            </span>
           </Button>
-          {error && <Notice>{error}</Notice>}
         </div>
+        {error && (
+          <div className="mt-3 w-full lg:px-4">
+            <Notice>{error}</Notice>
+          </div>
+        )}
       </aside>
       <main
         id="main"
         tabIndex={-1}
-        className="min-w-0 px-5 py-8 outline-none sm:px-8 lg:px-12 lg:py-10"
+        className="min-w-0 px-5 py-8 outline-none sm:px-8 lg:px-10 lg:py-10"
       >
         <div className="mx-auto max-w-6xl">{children}</div>
       </main>

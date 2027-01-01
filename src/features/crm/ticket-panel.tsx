@@ -79,28 +79,28 @@ export function TicketPanel({ customer }: { customer: Customer }) {
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <Link
                         href={`/clientes/${customer.id}/tickets/${ticket.id}`}
-                        className="min-w-0 flex-1 break-words font-medium underline-offset-4 hover:underline"
+                        className="min-w-0 flex-1 basis-48 break-words font-medium underline-offset-4 hover:underline"
                       >
                         {ticket.subject}
                       </Link>
-                      <StatusBadge value={ticket.status}>
-                        {ticketStatuses[ticket.status]}
-                      </StatusBadge>
+                      <div className="flex flex-wrap gap-2">
+                        <StatusBadge value={ticket.priority}>
+                          Prioridad {priorities[ticket.priority].toLowerCase()}
+                        </StatusBadge>
+                        <StatusBadge value={ticket.status}>
+                          {ticketStatuses[ticket.status]}
+                        </StatusBadge>
+                      </div>
                     </div>
                     <p className="mt-2 line-clamp-2 max-w-prose break-words text-sm leading-6 text-muted-foreground">
                       {ticket.description}
                     </p>
-                    <div className="mt-3 flex flex-wrap items-center gap-3">
-                      <StatusBadge value={ticket.priority}>
-                        Prioridad {priorities[ticket.priority].toLowerCase()}
-                      </StatusBadge>
-                      <time
-                        dateTime={ticket.created_at}
-                        className="text-xs text-muted-foreground"
-                      >
-                        {formatDate(ticket.created_at)}
-                      </time>
-                    </div>
+                    <time
+                      dateTime={ticket.created_at}
+                      className="mt-3 block text-xs text-muted-foreground"
+                    >
+                      {formatDate(ticket.created_at)}
+                    </time>
                   </li>
                 ))}
               </ul>
@@ -144,7 +144,7 @@ function TicketForm({
   return (
     <form
       onSubmit={submit}
-      className="mb-8 max-w-2xl space-y-5 rounded-xl border p-5"
+      className="mb-8 max-w-2xl space-y-5 rounded-lg border bg-background p-5"
     >
       <h3 className="font-medium">Nuevo ticket</h3>
       {error && <Notice>{error}</Notice>}

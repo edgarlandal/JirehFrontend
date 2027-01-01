@@ -82,8 +82,11 @@ export function CustomerDetail({ id }: { id: string }) {
                 onCancel={() => setEditing(false)}
               />
             ) : (
-              <>
-                <div className="mb-8 grid gap-5 border-y py-5 sm:grid-cols-[180px_1fr]">
+              <div className="grid items-start gap-6 xl:grid-cols-[260px_minmax(0,1fr)]">
+                <section
+                  aria-label="Datos del cliente"
+                  className="grid gap-5 rounded-xl border bg-card p-5 sm:grid-cols-2 xl:grid-cols-1"
+                >
                   <div>
                     <p className="mb-2 text-xs text-muted-foreground">Estado</p>
                     <StatusBadge value={customer.status}>
@@ -99,44 +102,51 @@ export function CustomerDetail({ id }: { id: string }) {
                     </p>
                   </div>
                   {customer.notes && (
-                    <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6 text-muted-foreground sm:col-span-2">
-                      {customer.notes}
+                    <div className="sm:col-span-2 xl:col-span-1">
+                      <p className="mb-2 text-xs text-muted-foreground">
+                        Notas
+                      </p>
+                      <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
+                        {customer.notes}
+                      </p>
+                    </div>
+                  )}
+                </section>
+                <div className="min-w-0 rounded-xl border bg-card p-5 pt-3 sm:px-6">
+                  {customer.status === "INACTIVE" && (
+                    <p className="mt-2 mb-4 rounded-lg bg-muted p-4 text-sm">
+                      Este cliente está archivado. Puedes consultar su historial
+                      y comentar tickets. Cambia su estado al editarlo para
+                      crear nuevos registros.
                     </p>
                   )}
+                  <nav
+                    aria-label="Seguimiento del cliente"
+                    className="mb-7 flex gap-6 overflow-x-auto border-b"
+                  >
+                    {Object.entries(tabs).map(([key, label]) => (
+                      <Link
+                        key={key}
+                        href={`/clientes/${id}?tab=${key}`}
+                        aria-current={tab === key ? "page" : undefined}
+                        className={cn(
+                          "shrink-0 border-b-3 px-1 pt-2 pb-3 text-sm -outline-offset-2",
+                          tab === key
+                            ? "border-brand-orange font-semibold"
+                            : "border-transparent text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {label}
+                      </Link>
+                    ))}
+                  </nav>
+                  {tab === "interacciones" && (
+                    <InteractionPanel customer={customer} />
+                  )}
+                  {tab === "citas" && <AppointmentPanel customer={customer} />}
+                  {tab === "tickets" && <TicketPanel customer={customer} />}
                 </div>
-                {customer.status === "INACTIVE" && (
-                  <p className="mb-6 rounded-lg bg-muted p-4 text-sm">
-                    Este cliente está archivado. Puedes consultar su historial y
-                    comentar tickets. Cambia su estado al editarlo para crear
-                    nuevos registros.
-                  </p>
-                )}
-                <nav
-                  aria-label="Seguimiento del cliente"
-                  className="mb-7 flex gap-6 overflow-x-auto border-b"
-                >
-                  {Object.entries(tabs).map(([key, label]) => (
-                    <Link
-                      key={key}
-                      href={`/clientes/${id}?tab=${key}`}
-                      aria-current={tab === key ? "page" : undefined}
-                      className={cn(
-                        "shrink-0 border-b-2 px-1 pt-2 pb-4 text-sm",
-                        tab === key
-                          ? "border-foreground font-medium"
-                          : "border-transparent text-muted-foreground hover:text-foreground",
-                      )}
-                    >
-                      {label}
-                    </Link>
-                  ))}
-                </nav>
-                {tab === "interacciones" && (
-                  <InteractionPanel customer={customer} />
-                )}
-                {tab === "citas" && <AppointmentPanel customer={customer} />}
-                {tab === "tickets" && <TicketPanel customer={customer} />}
-              </>
+              </div>
             )}
           </>
         )

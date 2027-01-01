@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Plus } from "lucide-react";
+import {
+  Mail,
+  MessageCircle,
+  Phone,
+  Plus,
+  StickyNote,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
@@ -13,6 +21,14 @@ import { crm } from "./";
 import { channels, formatDate, localDateTime } from "./labels";
 import { dateValue, requiredText, textValue } from "./form-values";
 import type { Channel, Customer } from "./domain/types";
+
+const channelIcons: Record<Channel, LucideIcon> = {
+  CALL: Phone,
+  EMAIL: Mail,
+  WHATSAPP: MessageCircle,
+  MEETING: Users,
+  NOTE: StickyNote,
+};
 
 export function InteractionPanel({ customer }: { customer: Customer }) {
   const [creating, setCreating] = useState(false);
@@ -70,25 +86,38 @@ export function InteractionPanel({ customer }: { customer: Customer }) {
                 description="Registra llamadas, correos, reuniones o notas para conservar el contexto de este cliente."
               />
             ) : (
-              <ol className="divide-y border-t">
-                {data.items.map((item) => (
-                  <li key={item.id} className="py-5">
-                    <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-                      <h3 className="text-sm font-medium">
-                        {channels[item.channel]}
-                      </h3>
-                      <time
-                        dateTime={item.occurred_at}
-                        className="text-xs text-muted-foreground"
+              <ol>
+                {data.items.map((item) => {
+                  const Icon = channelIcons[item.channel];
+                  return (
+                    <li key={item.id} className="group relative pb-7 pl-13">
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-9 bottom-0 left-[17px] w-0.5 bg-border group-last:hidden"
+                      />
+                      <span
+                        aria-hidden="true"
+                        className="absolute top-0 left-0 flex size-9 items-center justify-center rounded-full bg-accent text-brand-cobalt"
                       >
-                        {formatDate(item.occurred_at)}
-                      </time>
-                    </div>
-                    <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
-                      {item.summary}
-                    </p>
-                  </li>
-                ))}
+                        <Icon size={16} />
+                      </span>
+                      <div className="mb-1 flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1">
+                        <h3 className="text-sm font-medium">
+                          {channels[item.channel]}
+                        </h3>
+                        <time
+                          dateTime={item.occurred_at}
+                          className="text-xs text-muted-foreground"
+                        >
+                          {formatDate(item.occurred_at)}
+                        </time>
+                      </div>
+                      <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
+                        {item.summary}
+                      </p>
+                    </li>
+                  );
+                })}
               </ol>
             )}
             <Pagination
@@ -130,7 +159,7 @@ function InteractionForm({
   return (
     <form
       onSubmit={submit}
-      className="mb-8 max-w-2xl space-y-5 rounded-xl border p-5"
+      className="mb-8 max-w-2xl space-y-5 rounded-lg border bg-background p-5"
     >
       <h3 className="font-medium">Registrar interacción</h3>
       {error && <Notice>{error}</Notice>}

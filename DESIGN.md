@@ -8,19 +8,20 @@
   "brand-orange": "#E88215"
   "brand-off-white": "#FAFAFA"
   "background": "{colors.brand-off-white}"
+  "card": "#FFFFFF"
   "foreground": "{colors.brand-navy}"
-  "primary": "{colors.brand-navy}"
+  "primary": "{colors.brand-cobalt}"
   "primary-foreground": "{colors.brand-off-white}"
   "secondary": "#E9F6FB"
   "secondary-foreground": "{colors.brand-navy}"
-  "muted": "#F0F5F8"
+  "muted": "#EDF3F7"
   "muted-foreground": "#52677D"
   "accent": "#E5F6FC"
   "accent-foreground": "{colors.brand-navy}"
   "destructive": "oklch(0.577 0.245 27.325)"
   "border": "#D7E1E9"
-  "input": "#C5D3DF"
-  "ring": "{colors.brand-navy}"
+  "input": "#7F93A6"
+  "ring": "{colors.brand-cobalt}"
   "emerald-50": "oklch(97.9% 0.021 166.113)"
   "emerald-800": "oklch(43.2% 0.095 166.913)"
   "red-50": "oklch(97.1% 0.013 17.38)"
@@ -73,7 +74,7 @@
     "height": "36px"
     "padding": "8px 16px"
   "button-outline":
-    "backgroundColor": "{colors.background}"
+    "backgroundColor": "{colors.card}"
     "textColor": "{colors.foreground}"
     "rounded": "{rounded.md}"
     "height": "36px"
@@ -103,7 +104,7 @@
     "height": "36px"
     "padding": "8px 16px"
   "input":
-    "backgroundColor": "{colors.background}"
+    "backgroundColor": "{colors.card}"
     "textColor": "{colors.foreground}"
     "rounded": "{rounded.md}"
     "typography": "{typography.body}"
@@ -114,14 +115,13 @@
     "rounded": "{rounded.md}"
     "padding": "4px 8px"
   "navigation-active":
-    "backgroundColor": "{colors.background}"
-    "textColor": "{colors.foreground}"
-    "rounded": "{rounded.lg}"
-    "padding": "12px"
+    "backgroundColor": "rgb(255 255 255 / 10%)"
+    "textColor": "{colors.brand-off-white}"
+    "padding": "0 20px"
   "inline-form":
     "backgroundColor": "{colors.background}"
     "textColor": "{colors.foreground}"
-    "rounded": "{rounded.xl}"
+    "rounded": "{rounded.lg}"
     "padding": "20px"
 ---
 
@@ -133,7 +133,7 @@ A readable workspace organized around clients, using Jireh's navy, cyan, cobalt,
 
 **Key Characteristics:**
 
-- Brand navy for primary actions and text, off-white surfaces, and restrained cyan, cobalt and orange accents.
+- Cobalt for actions and focus, navy for text and navigation, white panels on off-white, and restrained cyan and orange accents.
 - Compact controls with explicit labels and inline forms.
 - Semantic status color accompanied by readable text.
 
@@ -141,9 +141,9 @@ Evidence: palette tokens are defined in src/app/globals.css and used by shared c
 
 ## Colors
 
-Brand primitives are reusable CSS variables: navy (#0A2240), cyan (#00A3E0), cobalt (#005596), orange (#E88215), and off-white (#FAFAFA). The semantic theme maps primary actions and main text to navy, surfaces to off-white, and muted or selected surfaces to pale blue tints. The login panel uses a cyan-to-cobalt-to-navy top gradient; the Jireh wordmark uses orange against navy.
+Brand primitives are reusable CSS variables: navy (#0A2240), cyan (#00A3E0), cobalt (#005596), orange (#E88215), and off-white (#FAFAFA). The semantic theme maps primary actions and focus to cobalt, main text to navy, the page to off-white and panels to white. Orange marks the current location (navigation and tabs) and the wordmark. Orange and cyan lack contrast as text on light surfaces: use them as text only on navy. The sign-in panel's ascending bars are the single expressive element.
 
-Emerald identifies positive states, amber waiting states, and red urgency or errors. StatusBadge defines the actual mapping; labels accompany every status. Destructive remains a shared semantic token. Dark semantic surfaces use the same brand palette; status badges retain their established meanings.
+Emerald identifies positive states, amber waiting states, and red urgency or errors. StatusBadge defines the actual mapping; labels accompany every status. Destructive remains a shared semantic token. There is no dark theme.
 
 ## Typography
 
@@ -151,15 +151,15 @@ Use the system sans stack. Page headings use headline-mobile below the small bre
 
 ## Layout
 
-The app becomes a two-column layout at the large breakpoint (64rem): a sticky sidebar (232px) and a flexible main region, capped at 72rem. Main padding is 20px horizontally and 32px vertically, then 32px horizontally at 40rem, and 48px horizontally with 40px vertically at 64rem. Below the large breakpoint, navigation and account controls stack above content. Headers wrap; client-detail tabs can scroll horizontally. Forms usually cap at 42rem and pair fields at the small breakpoint. The login form caps at 24rem; its introduction panel appears at 64rem.
+The app becomes a two-column layout at the large breakpoint (64rem): a sticky navy sidebar (232px) and a flexible main region, capped at 72rem. Main padding is 20px horizontally and 32px vertically, then 32px horizontally at 40rem, and 40px on both axes at 64rem. Below the large breakpoint, navigation collapses to a compact top bar. At 80rem the client page places its data (260px) beside the follow-up panel; below that they stack. Headers wrap; client-detail tabs can scroll horizontally. Forms usually cap at 42rem and pair fields at the small breakpoint. The login form caps at 24rem; its introduction panel appears at 64rem.
 
 ## Elevation & Depth
 
-Borders, dividers and pale neutral fills establish grouping. Most surfaces have no shadow. Outline buttons retain the scaffold's extra-small shadow; active navigation uses a one-pixel border-like ring. Focus rings are interaction feedback rather than surface depth. Exact shadow and transition values are in the sidecar.
+White panels, borders, dividers and pale neutral fills establish grouping. Surfaces have no shadow. Focus rings are interaction feedback rather than surface depth. Exact shadow and transition values are in the sidecar.
 
 ## Shapes
 
-Controls and badges use the medium radius; navigation and notices use the large radius; inline forms and the client list container use the extra-large radius. Thin borders and divided rows maintain a restrained rectangular form language. Icons use the existing Lucide outline family, usually 16?18px.
+Controls and badges use the medium radius; notices and inline forms use the large radius; panels use the extra-large radius. Thin borders and divided rows maintain a restrained rectangular form language. Icons use the existing Lucide outline family, usually 16?18px.
 
 ## Components
 
@@ -167,7 +167,7 @@ Buttons retain the scaffold's primary, outline, secondary, destructive, ghost an
 
 Inputs and native selects share a 44px minimum height, medium radius and one-pixel border. Textareas resize vertically with a 112px minimum height. Focus changes the border and adds a two-pixel outline; disabled fields halve opacity. Labels remain outside the field.
 
-Status badges pair small medium-weight text with lightly tinted backgrounds. Client navigation uses a filled bordered row; detail navigation uses a bottom border on the selected link. Inline forms are bordered containers with 20px padding. Lists use separators rather than individual elevated cards. Loading skeleton pulses respect reduced-motion preference; there is no decorative motion.
+Status badges pair small medium-weight text with lightly tinted backgrounds. Client navigation marks the active row with an orange bar; detail navigation uses an orange bottom border. Inline forms are off-white containers with 20px padding inside white panels. Interactions are a timeline with one icon per channel, appointments lead with a navy date block, and ticket comments read as a conversation with the user's own on the right. Other lists use separators rather than individual cards. Loading skeleton pulses respect reduced-motion preference; there is no decorative motion.
 
 ## Do's and Don'ts
 

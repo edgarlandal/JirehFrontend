@@ -13,6 +13,7 @@ import { Pagination } from "@/components/ui/pagination";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
+import { cn } from "@/lib/utils";
 import { crm } from "./";
 import {
   formatDate,
@@ -62,69 +63,71 @@ export function TicketDetail({
               title={ticket.subject}
               description={`Creado el ${formatDate(ticket.created_at)}`}
             />
-            <div className="mb-5 flex flex-wrap gap-3">
-              <StatusBadge value={ticket.status}>
-                {ticketStatuses[ticket.status]}
-              </StatusBadge>
-              <StatusBadge value={ticket.priority}>
-                Prioridad {priorities[ticket.priority].toLowerCase()}
-              </StatusBadge>
-            </div>
-            <p className="mb-8 max-w-prose whitespace-pre-wrap break-words text-sm leading-7">
-              {ticket.description}
-            </p>
-            <form
-              key={ticket.status}
-              onSubmit={(event) => {
-                event.preventDefault();
-                const form = new FormData(event.currentTarget);
-                void mutation.run(async () => {
-                  await crm.updateTicket(
-                    ticketId,
-                    textValue(form, "status") as TicketStatus,
-                  );
-                  setSaved(true);
-                  reload();
-                });
-              }}
-              className="mb-8 flex flex-wrap items-end gap-3 border-y py-5"
-            >
-              <Field label="Cambiar estado">
-                <Select
-                  name="status"
-                  disabled={mutation.pending}
-                  required
-                  defaultValue=""
-                >
-                  <option value="" disabled>
-                    Selecciona el siguiente estado
-                  </option>
-                  {ticketTransitions[ticket.status].map((status) => (
-                    <option key={status} value={status}>
-                      {ticketStatuses[status]}
-                    </option>
-                  ))}
-                </Select>
-              </Field>
-              <Button
-                type="submit"
-                variant="outline"
-                className="h-11"
-                disabled={mutation.pending}
+            <div className="mb-8 rounded-xl border bg-card p-5 sm:p-6">
+              <div className="mb-5 flex flex-wrap gap-3">
+                <StatusBadge value={ticket.status}>
+                  {ticketStatuses[ticket.status]}
+                </StatusBadge>
+                <StatusBadge value={ticket.priority}>
+                  Prioridad {priorities[ticket.priority].toLowerCase()}
+                </StatusBadge>
+              </div>
+              <p className="mb-6 max-w-prose whitespace-pre-wrap break-words text-sm leading-7">
+                {ticket.description}
+              </p>
+              <form
+                key={ticket.status}
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const form = new FormData(event.currentTarget);
+                  void mutation.run(async () => {
+                    await crm.updateTicket(
+                      ticketId,
+                      textValue(form, "status") as TicketStatus,
+                    );
+                    setSaved(true);
+                    reload();
+                  });
+                }}
+                className="flex flex-wrap items-end gap-3 border-t pt-5"
               >
-                {mutation.pending ? "Guardando…" : "Actualizar estado"}
-              </Button>
-              {mutation.error && (
-                <div className="w-full">
-                  <Notice>{mutation.error}</Notice>
-                </div>
-              )}
-              {saved && (
-                <p role="status" className="w-full text-sm text-emerald-800">
-                  Estado actualizado.
-                </p>
-              )}
-            </form>
+                <Field label="Cambiar estado">
+                  <Select
+                    name="status"
+                    disabled={mutation.pending}
+                    required
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Selecciona el siguiente estado
+                    </option>
+                    {ticketTransitions[ticket.status].map((status) => (
+                      <option key={status} value={status}>
+                        {ticketStatuses[status]}
+                      </option>
+                    ))}
+                  </Select>
+                </Field>
+                <Button
+                  type="submit"
+                  variant="outline"
+                  className="h-11"
+                  disabled={mutation.pending}
+                >
+                  {mutation.pending ? "Guardando…" : "Actualizar estado"}
+                </Button>
+                {mutation.error && (
+                  <div className="w-full">
+                    <Notice>{mutation.error}</Notice>
+                  </div>
+                )}
+                {saved && (
+                  <p role="status" className="w-full text-sm text-emerald-800">
+                    Estado actualizado.
+                  </p>
+                )}
+              </form>
+            </div>
             <Comments ticketId={ticketId} />
           </>
         )
@@ -159,7 +162,7 @@ function Comments({ ticketId }: { ticketId: string }) {
     });
   }
   return (
-    <section>
+    <section className="rounded-xl border bg-card p-5 sm:p-6">
       <h2 className="mb-5 text-lg font-semibold">Comentarios del equipo</h2>
       <form onSubmit={submit} className="mb-7 max-w-2xl space-y-3">
         <Field label="Agregar comentario">
@@ -197,9 +200,17 @@ function Comments({ ticketId }: { ticketId: string }) {
                 description="Los avances y acuerdos de este ticket aparecerán aquí."
               />
             ) : (
-              <ol className="divide-y border-t">
+              <ol className="space-y-4 border-t py-6">
                 {data.items.map((comment) => (
-                  <li key={comment.id} className="py-5">
+                  <li
+                    key={comment.id}
+                    className={cn(
+                      "w-fit max-w-[min(65ch,90%)] rounded-xl px-4 py-3",
+                      comment.author_user_id === user.id
+                        ? "ml-auto bg-accent"
+                        : "bg-muted",
+                    )}
+                  >
                     <div className="mb-2 flex flex-wrap items-center gap-3">
                       <h3 className="text-sm font-medium">
                         {comment.author_user_id === user.id

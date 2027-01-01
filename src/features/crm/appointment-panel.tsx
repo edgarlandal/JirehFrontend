@@ -104,85 +104,99 @@ function AppointmentRow({
 }) {
   const user = useSession();
   const { run, pending, error } = useMutation();
+  const start = new Date(appointment.starts_at);
   return (
-    <li className="py-5">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="min-w-0 flex-1">
-          <h3 className="break-words font-medium">{appointment.title}</h3>
-          <p className="mt-2 text-sm text-muted-foreground">
-            <time dateTime={appointment.starts_at}>
-              {formatDate(appointment.starts_at)}
-            </time>{" "}
-            —{" "}
-            <time dateTime={appointment.ends_at}>
-              {formatDate(appointment.ends_at)}
-            </time>
-          </p>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Responsable:{" "}
-            {appointment.assigned_to_id === user.id
-              ? `${user.firstname} ${user.lastname} (tú)`
-              : "Miembro del equipo"}
-          </p>
-          {appointment.location && (
-            <p className="mt-2 flex items-center gap-2 break-words text-sm text-muted-foreground">
-              <MapPin size={14} aria-hidden="true" />
-              {appointment.location}
-            </p>
-          )}
-          {appointment.description && (
-            <p className="mt-3 max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
-              {appointment.description}
-            </p>
-          )}
-        </div>
-        <StatusBadge value={appointment.status}>
-          {appointmentStatuses[appointment.status]}
-        </StatusBadge>
-      </div>
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          const data = new FormData(event.currentTarget);
-          void run(async () => {
-            await crm.updateAppointment(
-              appointment.id,
-              textValue(data, "status") as AppointmentStatus,
-            );
-            onSaved();
-          });
-        }}
-        className="mt-4 flex flex-wrap gap-2"
+    <li className="flex gap-4 py-5 sm:gap-5">
+      <div
+        aria-hidden="true"
+        className="h-fit w-14 shrink-0 rounded-lg bg-brand-navy py-2 text-center text-brand-off-white"
       >
-        <label>
-          <span className="sr-only">Estado de {appointment.title}</span>
-          <Select
-            name="status"
-            defaultValue={appointment.status}
-            disabled={pending}
-            className="w-auto"
-          >
-            {Object.entries(appointmentStatuses).map(([key, label]) => (
-              <option key={key} value={key}>
-                {label}
-              </option>
-            ))}
-          </Select>
-        </label>
-        <Button
-          type="submit"
-          variant="outline"
-          className="h-11"
-          disabled={pending}
-        >
-          {pending ? "Guardando…" : "Actualizar estado"}
-        </Button>
-      </form>
-      {error && (
-        <div className="mt-3">
-          <Notice>{error}</Notice>
+        <span className="block text-2xl font-semibold leading-7 tabular-nums">
+          {start.getDate()}
+        </span>
+        <span className="block text-xs">
+          {start.toLocaleDateString("es-MX", { month: "short" })}
+        </span>
+      </div>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div className="min-w-0 flex-1 basis-48">
+            <h3 className="break-words font-medium">{appointment.title}</h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              <time dateTime={appointment.starts_at}>
+                {formatDate(appointment.starts_at)}
+              </time>{" "}
+              —{" "}
+              <time dateTime={appointment.ends_at}>
+                {formatDate(appointment.ends_at)}
+              </time>
+            </p>
+            <p className="mt-2 text-xs text-muted-foreground">
+              Responsable:{" "}
+              {appointment.assigned_to_id === user.id
+                ? `${user.firstname} ${user.lastname} (tú)`
+                : "Miembro del equipo"}
+            </p>
+            {appointment.location && (
+              <p className="mt-2 flex items-center gap-2 break-words text-sm text-muted-foreground">
+                <MapPin size={14} aria-hidden="true" />
+                {appointment.location}
+              </p>
+            )}
+            {appointment.description && (
+              <p className="mt-3 max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
+                {appointment.description}
+              </p>
+            )}
+          </div>
+          <StatusBadge value={appointment.status}>
+            {appointmentStatuses[appointment.status]}
+          </StatusBadge>
         </div>
-      )}
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            const data = new FormData(event.currentTarget);
+            void run(async () => {
+              await crm.updateAppointment(
+                appointment.id,
+                textValue(data, "status") as AppointmentStatus,
+              );
+              onSaved();
+            });
+          }}
+          className="mt-4 flex flex-wrap gap-2"
+        >
+          <label>
+            <span className="sr-only">Estado de {appointment.title}</span>
+            <Select
+              name="status"
+              defaultValue={appointment.status}
+              disabled={pending}
+              className="w-auto"
+            >
+              {Object.entries(appointmentStatuses).map(([key, label]) => (
+                <option key={key} value={key}>
+                  {label}
+                </option>
+              ))}
+            </Select>
+          </label>
+          <Button
+            type="submit"
+            variant="outline"
+            className="h-11"
+            disabled={pending}
+          >
+            {pending ? "Guardando…" : "Actualizar estado"}
+          </Button>
+        </form>
+        {error && (
+          <div className="mt-3">
+            <Notice>{error}</Notice>
+          </div>
+        )}
+      </div>
     </li>
   );
 }
@@ -222,7 +236,7 @@ function AppointmentForm({
   return (
     <form
       onSubmit={submit}
-      className="mb-8 max-w-2xl space-y-5 rounded-xl border p-5"
+      className="mb-8 max-w-2xl space-y-5 rounded-lg border bg-background p-5"
     >
       <h3 className="font-medium">Nueva cita</h3>
       {error && <Notice>{error}</Notice>}
