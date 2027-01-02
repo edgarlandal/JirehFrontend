@@ -1,5 +1,6 @@
 // Browser-safe entry point. Server code is exported from "./index".
 export { crmUseCases } from "./infrastructure/crm.container";
+export { Agenda } from "./presentation/components/agenda";
 export { CustomerDetail } from "./presentation/components/customer-detail";
 export { CustomerForm } from "./presentation/components/customer-form";
 export { CustomerList } from "./presentation/components/customer-list";

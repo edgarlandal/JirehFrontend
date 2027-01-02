@@ -1,4 +1,4 @@
-import { localDateTime } from "./labels";
+import { localDateTime, localDay } from "./labels";
 
 export function textValue(data: FormData, name: string) {
   return String(data.get(name) ?? "").trim();
@@ -55,6 +55,15 @@ function localMidnight(day: string, offset = 0) {
   // Date turns February 31 into March 3, and the year 50 into 1950.
   if (start.getFullYear() !== year || start.getDate() !== date) return undefined;
   return new Date(year, month - 1, date + offset);
+}
+
+/** Local days that delimit the week of `day`, Monday to Sunday. An invalid day means today. */
+export function weekOf(day: string) {
+  const date = localMidnight(day) ?? new Date();
+  const monday = date.getDate() - ((date.getDay() + 6) % 7);
+  const shift = (days: number) =>
+    localDay(new Date(date.getFullYear(), date.getMonth(), monday + days));
+  return { previous: shift(-7), from: shift(0), until: shift(6), next: shift(7) };
 }
 
 /** Instants that cover whole local days, both included. An invalid day is left out. */

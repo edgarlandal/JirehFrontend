@@ -56,6 +56,7 @@ npm run test:integration # después de compilar
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas, tickets y contactos |
 | `/clientes/[id]/tickets/[ticketId]` | Detalle, edición, cambio de estado y comentarios del equipo |
+| `/agenda` | Citas de la semana de todos los clientes accesibles, por día, con filtros de estado y responsable |
 | `/tickets` | Tickets de todos los clientes accesibles, con búsqueda, filtros y «Asignados a mí» |
 | `/servicios` | Catálogo: búsqueda, filtro por estado y, para administradores, gestión |
 | `/usuarios` | Cuentas del equipo, solo para administradores: alta, nombre, rol, estado y borrado |

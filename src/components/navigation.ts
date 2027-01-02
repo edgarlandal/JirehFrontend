@@ -1,4 +1,4 @@
-import { BriefcaseBusiness, TicketCheck, UserCog, Users, type LucideIcon } from "lucide-react";
+import { BriefcaseBusiness, CalendarDays, TicketCheck, UserCog, Users, type LucideIcon } from "lucide-react";
 
 /**
  * Main sections of the menu. The `matcher` in src/middleware.ts and `safeReturnPath`
@@ -11,6 +11,7 @@ export const sections: {
   adminOnly?: boolean;
 }[] = [
   { href: "/clientes", label: "Clientes", icon: Users },
+  { href: "/agenda", label: "Agenda", icon: CalendarDays },
   { href: "/tickets", label: "Tickets", icon: TicketCheck },
   { href: "/servicios", label: "Servicios", icon: BriefcaseBusiness },
   { href: "/usuarios", label: "Usuarios", icon: UserCog, adminOnly: true },

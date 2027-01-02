@@ -12,7 +12,7 @@ Equipo interno que gestiona clientes y su seguimiento. La API distingue usuarios
 
 ## Product Purpose
 
-Centralizar clientes, interacciones, citas, tickets y comentarios. El usuario confirmó la navegación organizada por cliente, complementada con una bandeja general de tickets, y la conexión con el backend vecino `JirehCRMApi`.
+Centralizar clientes, interacciones, citas, tickets y comentarios. El usuario confirmó la navegación organizada por cliente, complementada con una agenda semanal y una bandeja general de tickets, y la conexión con el backend vecino `JirehCRMApi`.
 
 ## Capabilities and Constraints
 

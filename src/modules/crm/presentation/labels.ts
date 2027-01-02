@@ -39,6 +39,10 @@ export function localDateTime(date = new Date()) {
   return local.toISOString().slice(0, 16);
 }
 
+export function localDay(date: Date) {
+  return localDateTime(date).slice(0, 10);
+}
+
 export function contactName(contact: { firstname: string; lastname: string | null }) {
   return [contact.firstname, contact.lastname].filter(Boolean).join(" ");
 }
