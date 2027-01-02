@@ -33,13 +33,6 @@ export const priorities = {
   URGENT: "Urgente",
 };
 
-export function formatDate(value: string) {
-  return new Intl.DateTimeFormat("es-MX", {
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(new Date(value));
-}
-
 /** Value of a `datetime-local` control, which has no seconds. */
 export function localDateTime(date = new Date()) {
   const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);

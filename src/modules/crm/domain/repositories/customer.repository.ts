@@ -1,5 +1,6 @@
 import type { Customer, CustomerInput } from "../entities/customer";
-import type { ExpectedVersion, Page } from "../entities/record";
+import type { Page } from "@/shared/domain/page";
+import type { ExpectedVersion } from "../entities/record";
 
 export interface CustomerRepository {
   list(query: string, signal?: AbortSignal): Promise<Page<Customer>>;

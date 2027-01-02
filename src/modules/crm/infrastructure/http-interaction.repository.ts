@@ -1,6 +1,6 @@
 import { request } from "@/lib/api/client";
 import type { Interaction } from "../domain/entities/interaction";
-import type { Page } from "../domain/entities/record";
+import type { Page } from "@/shared/domain/page";
 import type { InteractionRepository } from "../domain/repositories/interaction.repository";
 
 const base = "/api/crm/interactions";

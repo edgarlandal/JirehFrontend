@@ -11,7 +11,8 @@ import { useSession } from "@/modules/auth/client";
 import { isWebUrl, type Appointment } from "../../domain/entities/appointment";
 import { optionValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
-import { appointmentStatuses, formatDate, memberName } from "../labels";
+import { formatDate } from "@/shared/lib/format-date";
+import { appointmentStatuses, memberName } from "../labels";
 import { AppointmentForm } from "./appointment-form";
 
 export function AppointmentRow({

@@ -15,13 +15,13 @@ import type { Customer } from "../../domain/entities/customer";
 import { invertedRangeMessage } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { useListFilters, type FilterValues } from "../hooks/use-list-filters";
-import { useSavedFocus } from "../hooks/use-saved-focus";
+import { useSavedFocus } from "@/hooks/use-saved-focus";
 import { appointmentStatuses } from "../labels";
 import { AppointmentForm } from "./appointment-form";
 import { AppointmentRow } from "./appointment-row";
 import { AssigneeFilter } from "./assignee-field";
 import { ContactFilter } from "./contact-field";
-import { CreatePanel } from "./create-panel";
+import { CreatePanel } from "@/components/ui/create-panel";
 import { FilterForm } from "./filter-form";
 
 export function AppointmentPanel({

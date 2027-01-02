@@ -11,7 +11,7 @@ import { dateValue, editedDate, optionValue, requiredText, textValue } from "../
 import { useCrm } from "../hooks/use-crm";
 import { channels, localDateTime } from "../labels";
 import { ContactField } from "./contact-field";
-import type { CreateFormProps } from "./create-panel";
+import type { CreateFormProps } from "@/components/ui/create-panel";
 
 export function InteractionForm({
   customerId,

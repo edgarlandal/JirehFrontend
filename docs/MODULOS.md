@@ -6,14 +6,17 @@ Qué contiene cada módulo y dónde buscarlo. Las reglas entre capas están en [
 flowchart TD
   app["src/app"] --> auth["modules/auth"]
   app --> crm["modules/crm"]
+  app --> users["modules/users"]
   app --> shell["components/app-shell"]
   shell --> auth
   crm -->|"useSession, por client.ts"| auth
-  auth --> comun["components/ui · hooks · lib"]
+  users -->|"sesión y validaciones, por client.ts"| auth
+  auth --> comun["components/ui · hooks · lib · shared"]
   crm --> comun
+  users --> comun
 ```
 
-`auth` no depende de `crm`.
+`auth` no depende de `crm` ni de `users`, y estos dos no se conocen.
 
 ## `auth`
 
@@ -56,6 +59,7 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicket` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
 | `ticket-comments` | `listTicketComments`, `addTicketComment` | `GET` y `POST` en la lista |
 | `users` | `listAssignableUsers` | `GET` en `/users/assignable` |
+| `admin` | Los del módulo [`users`](#users) | `GET` y `POST` en la lista; `PATCH` y `DELETE` por id |
 
 El gateway responde 404 a cualquier otra operación. La lista vive en `application/allowed-api-path.ts`.
 
@@ -109,10 +113,32 @@ stateDiagram-v2
 
 ### Archivos de apoyo
 
-- `presentation/labels.ts`: textos en español de estados, canales y prioridades, y formato de fechas.
+- `presentation/labels.ts`: textos en español de estados, canales y prioridades.
 - `application/changed-fields.ts`: envía solo lo modificado al editar.
 - `application/load-all-pages.ts`: reúne todas las páginas para un selector.
 - `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO. `dayRange` convierte días locales completos en instantes y `editedDate` conserva una fecha que no se tocó.
+
+## `users`
+
+Administración de las cuentas del equipo, solo para administradores. Usa el gateway de `crm`, en `/api/crm/admin`.
+
+| Caso de uso | FastAPI |
+| --- | --- |
+| `listUsers` | `GET /admin` |
+| `createUser` | `POST /admin` |
+| `updateUser` | `PATCH /admin/{id}` |
+| `deleteUser` | `DELETE /admin/{id}` |
+
+| Pieza | Responsabilidad |
+| --- | --- |
+| `UserList` | Pantalla `/usuarios`: paginación, alta y aviso a quien no es administrador |
+| `UserRow`, `UserForm` | Datos de una cuenta; alta y cambio de nombre |
+| `UserActions` | Rol, desactivación y borrado, con confirmación |
+
+- **Alta:** la API crea siempre un miembro del equipo. Para tener otro administrador se cambia después su rol.
+- **Borrado:** solo cuentas sin historial; con historial, el aviso ofrece desactivarla. La cuenta propia no ofrece «Borrar».
+- **Cuenta propia:** al cambiarla se recarga la sesión. Quien se quita el rol deja de ver la sección; quien se desactiva vuelve al login.
+- **Sin búsqueda ni aviso de edición simultánea:** la API no los ofrece para usuarios.
 
 ## Piezas compartidas
 
@@ -121,8 +147,9 @@ stateDiagram-v2
 | `src/lib/api/client.ts` | `request` (renueva la sesión), `publicRequest` (no la renueva), `withSessionLock`, `ApiError` |
 | `src/lib/api/backend.ts` | Solo servidor: `backendFetch`, `isSameOrigin` y respuestas comunes |
 | `src/lib/auth/cookies.ts` | Solo servidor: guardar y borrar los tokens |
-| `src/hooks/` | `useResource` para cargar y `useMutation` para guardar |
-| `src/components/navigation.ts` | Secciones del menú; su prueba vigila `matcher` y `safeReturnPath` |
+| `src/hooks/` | `useResource` para cargar, `useMutation` para guardar y `useSavedFocus` para conservar el foco |
+| `src/shared/` | `Page`, la página de un listado, y `formatDate` |
+| `src/components/navigation.ts` | Secciones del menú, con `adminOnly` para las de administradores; su prueba vigila `matcher` y `safeReturnPath` |
 | `src/components/app-shell.tsx` | Menú, usuario actual y cierre de sesión |
 | `src/components/ui/` | Componentes visuales; su estilo está en [DESIGN.md](../DESIGN.md) |
 
@@ -131,7 +158,7 @@ stateDiagram-v2
 | Área | Archivos |
 | --- | --- |
 | `auth` | `tests/unit/auth/` |
-| `crm` | `tests/unit/crm/` |
+| `crm` y rutas del gateway | `tests/unit/crm/` |
 | Secciones del menú | `tests/unit/navigation.test.ts` |
 | Transporte y renovación | `tests/unit/lib/client.test.ts` |
 | Endpoints, cookies y gateway | `tests/integration/gateway.test.mjs` |

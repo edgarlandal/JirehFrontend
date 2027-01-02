@@ -8,7 +8,7 @@ import type { Customer } from "../../domain/entities/customer";
 import { useCrm } from "../hooks/use-crm";
 import { useListFilters } from "../hooks/use-list-filters";
 import { priorities, ticketStatuses } from "../labels";
-import { CreatePanel } from "./create-panel";
+import { CreatePanel } from "@/components/ui/create-panel";
 import { TicketFilters } from "./ticket-filters";
 import { TicketForm } from "./ticket-form";
 import { TicketRow } from "./ticket-row";

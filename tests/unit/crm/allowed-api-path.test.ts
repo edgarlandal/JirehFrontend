@@ -1,6 +1,9 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { isAllowedApiPath } from "@/modules/crm/application/allowed-api-path";
-import { crmUseCases as crm } from "@/modules/crm/infrastructure/crm.container";
+import { crmUseCases } from "@/modules/crm/infrastructure/crm.container";
+import { usersUseCases } from "@/modules/users/infrastructure/users.container";
+
+const operations = { ...crmUseCases, ...usersUseCases };
 
 const id = "11111111-1111-4111-8111-111111111111";
 
@@ -28,7 +31,8 @@ test.each([
   ["/users/assignable", ["GET"]],
   ["/users", []],
   ["/users/me", []],
-  ["/admin", []],
+  ["/admin", ["GET", "POST"]],
+  [`/admin/${id}`, ["PATCH", "DELETE"]],
 ])("gateway allows only the operations in use on %s", (path, allowed) => {
   const methods = ["GET", "POST", "PATCH", "PUT", "DELETE"];
   expect(methods.filter((method) => isAllowedApiPath(path, method))).toEqual(allowed);
@@ -58,7 +62,7 @@ test.each([
 test("gateway allows every operation the screens use", async () => {
   const fetchMock = vi.fn<typeof fetch>(async () => Response.json({}));
   vi.stubGlobal("fetch", fetchMock);
-  const args: { [K in keyof typeof crm]: Parameters<(typeof crm)[K]> } = {
+  const args: { [K in keyof typeof operations]: Parameters<(typeof operations)[K]> } = {
     listCustomers: ["limit=20"],
     getCustomer: [id],
     createCustomer: [{} as never],
@@ -86,9 +90,13 @@ test("gateway allows every operation the screens use", async () => {
     listTicketComments: [id, 0],
     addTicketComment: [{} as never],
     listAssignableUsers: [0],
+    listUsers: [0],
+    createUser: [{} as never],
+    updateUser: [id, { role: "user" }],
+    deleteUser: [id],
   };
   for (const [name, values] of Object.entries(args))
-    await (crm[name as keyof typeof crm] as (...input: unknown[]) => Promise<unknown>)(...values);
+    await (operations[name as keyof typeof operations] as (...input: unknown[]) => Promise<unknown>)(...values);
 
   const rejected = fetchMock.mock.calls
     .map(([url, init]) => [new URL(String(url), "http://app.test").pathname.replace("/api/crm", ""), init?.method ?? "GET"] as const)

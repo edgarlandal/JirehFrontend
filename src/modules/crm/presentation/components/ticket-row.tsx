@@ -4,7 +4,8 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useSession } from "@/modules/auth/client";
 import type { Ticket } from "../../domain/entities/ticket";
-import { formatDate, memberName, priorities, ticketStatuses } from "../labels";
+import { formatDate } from "@/shared/lib/format-date";
+import { memberName, priorities, ticketStatuses } from "../labels";
 
 export function TicketRow({ ticket }: { ticket: Ticket }) {
   const user = useSession();
