@@ -43,7 +43,9 @@ src/
 │   └── globals.css              # tokens de diseño
 ├── modules/
 │   ├── auth/                    # sesión, acceso y registro
-│   └── crm/                     # clientes y su seguimiento, catálogo
+│   ├── crm/                     # clientes y su seguimiento, catálogo
+│   └── users/                   # administración de cuentas
+├── shared/                      # tipos y funciones puras de varios módulos
 ├── components/                  # menú y componentes de shadcn/ui
 ├── hooks/                       # carga de datos y envío de formularios
 ├── lib/                         # transporte HTTP y cookies
@@ -77,8 +79,8 @@ flowchart LR
 ### Cómo llega un caso de uso a un componente
 
 1. `<modulo>.container.ts` crea los casos de uso con los adaptadores HTTP.
-2. `src/app/providers.tsx` los entrega mediante `AuthProvider` y `CrmProvider`.
-3. El componente los obtiene con `useAuth()` o `useCrm()`.
+2. `src/app/providers.tsx` los entrega mediante `AuthProvider`, `CrmProvider` y `UsersProvider`.
+3. El componente los obtiene con `useAuth()`, `useCrm()` o `useUsers()`.
 
 Así, un componente no sabe que existe HTTP y el adaptador se cambia en un solo archivo.
 
@@ -93,7 +95,7 @@ Así, un componente no sabe que existe HTTP y el adaptador se cambia en un solo 
 
 `.eslintrc.cjs` rechaza:
 
-- los imports que van contra las capas de `auth` y `crm`;
+- los imports que van contra las capas de `auth`, `crm` y `users`;
 - entrar a las carpetas internas de un módulo desde `src/app`, `src/components` u otro módulo;
 - React, Next.js o Zod dentro de `domain/`;
 - `fetch` y las funciones de `src/lib/api/client.ts` en componentes y hooks.

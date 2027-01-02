@@ -9,7 +9,7 @@ import { useMutation } from "@/hooks/use-mutation";
 import type { Service } from "../../domain/entities/service";
 import { requiredText, textValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
-import type { CreateFormProps } from "./create-panel";
+import type { CreateFormProps } from "@/components/ui/create-panel";
 
 export function ServiceForm({
   service: current,

@@ -12,7 +12,7 @@ import { useCrm } from "../hooks/use-crm";
 import { priorities } from "../labels";
 import { AssigneeField } from "./assignee-field";
 import { ContactField } from "./contact-field";
-import type { CreateFormProps } from "./create-panel";
+import type { CreateFormProps } from "@/components/ui/create-panel";
 import { ServiceField } from "./service-field";
 
 export function TicketForm({

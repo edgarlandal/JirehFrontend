@@ -1,6 +1,6 @@
 import { request } from "@/lib/api/client";
 import type { Service } from "../domain/entities/service";
-import type { Page } from "../domain/entities/record";
+import type { Page } from "@/shared/domain/page";
 import type { ServiceRepository } from "../domain/repositories/service.repository";
 
 const base = "/api/crm/services";

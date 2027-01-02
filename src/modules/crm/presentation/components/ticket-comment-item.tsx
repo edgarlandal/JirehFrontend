@@ -3,7 +3,8 @@
 import { cn } from "@/lib/utils";
 import { useSession } from "@/modules/auth/client";
 import type { TicketComment } from "../../domain/entities/ticket-comment";
-import { formatDate, memberName } from "../labels";
+import { formatDate } from "@/shared/lib/format-date";
+import { memberName } from "../labels";
 
 export function TicketCommentItem({ comment }: { comment: TicketComment }) {
   const user = useSession();

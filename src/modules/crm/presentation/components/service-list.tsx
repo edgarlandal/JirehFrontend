@@ -13,10 +13,10 @@ import { useResource } from "@/hooks/use-resource";
 import { useSession } from "@/modules/auth/client";
 import { useCrm } from "../hooks/use-crm";
 import { useListFilters, type FilterValues } from "../hooks/use-list-filters";
-import { useSavedFocus } from "../hooks/use-saved-focus";
+import { useSavedFocus } from "@/hooks/use-saved-focus";
 import { activeStates } from "../labels";
 import { ActiveFilter } from "./active-filter";
-import { CreatePanel } from "./create-panel";
+import { CreatePanel } from "@/components/ui/create-panel";
 import { ServiceForm } from "./service-form";
 import { ServiceRow } from "./service-row";
 

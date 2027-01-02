@@ -5,7 +5,8 @@ import { Mail, MessageCircle, Phone, StickyNote, Users, type LucideIcon } from "
 import { Button } from "@/components/ui/button";
 import { useSession } from "@/modules/auth/client";
 import type { Channel, Interaction } from "../../domain/entities/interaction";
-import { channels, formatDate, memberName } from "../labels";
+import { formatDate } from "@/shared/lib/format-date";
+import { channels, memberName } from "../labels";
 import { InteractionForm } from "./interaction-form";
 
 const channelIcons: Record<Channel, LucideIcon> = {

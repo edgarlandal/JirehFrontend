@@ -88,6 +88,10 @@ const upstream = createServer(async (request, response) => {
     return response.end();
   }
   if (request.url === "/api/v1/users/me") return reply(200, user);
+  if (request.method === "DELETE") {
+    response.writeHead(204);
+    return response.end();
+  }
   if (request.method === "PATCH" && "assigned_to_id" in JSON.parse(body))
     return reply(403, { detail: "Insufficient permissions" });
   if (request.method === "POST" || request.method === "PATCH")
@@ -209,7 +213,7 @@ test("cross-origin mutations and unsupported proxy paths are rejected", async ()
     404,
   );
   assert.equal(
-    (await fetch(`${origin}/api/crm/admin`, { method: "POST" })).status,
+    (await fetch(`${origin}/api/crm/users`, { method: "POST" })).status,
     404,
   );
   assert.equal(
@@ -333,6 +337,24 @@ test("CRM forwards the payload and bearer token while preserving backend permiss
     ).status,
     403,
   );
+});
+
+test("the gateway only deletes users, and only from this origin", async () => {
+  const cookies = cookieHeader(await login());
+  const remove = (path, from = origin) =>
+    fetch(`${origin}/api/crm/${path}/${id}`, {
+      method: "DELETE",
+      headers: { Origin: from, Cookie: cookies },
+    });
+  lastUpstreamRequest = undefined;
+  assert.equal((await remove("admin", "https://evil.example")).status, 403);
+  assert.equal((await remove("customers")).status, 404);
+  assert.equal(lastUpstreamRequest, undefined);
+  const response = await remove("admin");
+  assert.equal(response.status, 204);
+  assert.equal(lastUpstreamRequest.method, "DELETE");
+  assert.equal(lastUpstreamRequest.url, `/api/v1/admin/${id}`);
+  assert.equal(lastUpstreamRequest.authorization, `Bearer ${access}`);
 });
 
 test("a deactivated account is rejected as an ended session", async () => {

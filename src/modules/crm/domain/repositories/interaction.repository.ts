@@ -1,5 +1,6 @@
 import type { Interaction, InteractionChanges, InteractionInput } from "../entities/interaction";
-import type { ExpectedVersion, Page } from "../entities/record";
+import type { Page } from "@/shared/domain/page";
+import type { ExpectedVersion } from "../entities/record";
 
 export interface InteractionRepository {
   list(query: string, signal?: AbortSignal): Promise<Page<Interaction>>;

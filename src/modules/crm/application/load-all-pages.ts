@@ -1,4 +1,4 @@
-import type { Page } from "../domain/entities/record";
+import type { Page } from "@/shared/domain/page";
 
 /** Every item of a paginated list, for selectors that must offer all the options. */
 export async function loadAllPages<T>(loadPage: (offset: number) => Promise<Page<T>>): Promise<T[]> {
