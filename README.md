@@ -55,7 +55,7 @@ npm run test:integration # después de compilar
 | `/clientes` | Búsqueda, filtros por estado, tipo, responsable y fecha de alta, y paginación |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas, tickets y contactos |
-| `/clientes/[id]/tickets/[ticketId]` | Detalle, cambio de estado y comentarios internos |
+| `/clientes/[id]/tickets/[ticketId]` | Detalle, edición, cambio de estado y comentarios del equipo |
 | `/servicios` | Catálogo: búsqueda, filtro por estado y, para administradores, gestión |
 
 - Un cliente archivado conserva su historial y admite comentarios en sus tickets. Hay que reactivarlo para crear registros nuevos.

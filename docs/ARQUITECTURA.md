@@ -108,7 +108,7 @@ Un módulo nuevo no queda protegido hasta registrarlo ahí. `src/lib` y `src/hoo
 | Un solo módulo `crm` | Clientes, interacciones, citas, tickets y comentarios comparten operaciones y referencias de cliente | El módulo es grande; se divide por archivos, no por submódulos |
 | Sin base de datos en el frontend | Evitar una segunda implementación de las reglas de la API | Sin FastAPI no hay datos que mostrar |
 | Datos cargados desde el navegador | La renovación de sesión se coordina entre pestañas con Web Locks, que solo existe en el navegador | Las pantallas muestran un estado de carga al abrir |
-| Filtros, pestañas y página en la URL | Se pueden compartir y sobreviven a una recarga | En tickets y comentarios la página aún es estado local y vuelve al inicio al recargar |
+| Filtros, pestañas y página en la URL | Se pueden compartir y sobreviven a una recarga | En los comentarios la página aún es estado local y vuelve al inicio al recargar |
 
 ## Excepción conocida
 

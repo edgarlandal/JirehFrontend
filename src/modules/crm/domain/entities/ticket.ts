@@ -16,6 +16,10 @@ export interface TicketInput {
   priority: Priority;
   assigned_to_id: string | null;
 }
+/** A ticket never moves to another customer. */
+export type TicketChanges = Partial<
+  Omit<TicketInput, "customer_id"> & { status: TicketStatus }
+>;
 export interface Ticket extends RecordDates, TicketInput {
   status: TicketStatus;
   created_by_id: string;

@@ -79,12 +79,12 @@ test("gateway allows every operation the screens use", async () => {
     listAppointments: ["limit=20"],
     createAppointment: [{} as never],
     updateAppointment: [{ id } as never, { status: "COMPLETED" }],
-    listTickets: [id, 0],
+    listTickets: ["limit=20"],
     getTicket: [id],
     createTicket: [{} as never],
-    updateTicketStatus: [id, "RESOLVED"],
+    updateTicket: [{ id } as never, { status: "RESOLVED" }],
     listTicketComments: [id, 0],
-    addTicketComment: [id, "Nota"],
+    addTicketComment: [{} as never],
     listAssignableUsers: [0],
   };
   for (const [name, values] of Object.entries(args))

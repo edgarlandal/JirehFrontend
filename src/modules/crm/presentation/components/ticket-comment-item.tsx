@@ -26,6 +26,9 @@ export function TicketCommentItem({ comment }: { comment: TicketComment }) {
         >
           {formatDate(comment.created_at)}
         </time>
+        {!comment.is_internal && (
+          <span className="text-xs font-medium">Se puede compartir</span>
+        )}
       </div>
       <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
         {comment.body}
