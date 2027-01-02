@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { backendFetch, isSameOrigin, jsonResponse, unavailableResponse } from "@/lib/api/backend";
+import { translateBackendError } from "@/lib/api/backend-error";
 import { ACCESS_COOKIE, clearTokens, isTokens, REFRESH_COOKIE, saveTokens } from "@/lib/auth/cookies";
 import { parseRegistration, type RegistrationInput } from "../domain/registration";
 
@@ -85,13 +86,9 @@ export async function handleRegistration(request: Request) {
     });
     if (response.ok) return jsonResponse({ success: true }, 201);
     if (response.status >= 500) return unavailableResponse();
-    const messages: Record<number, string> = {
-      400: "No pudimos crear la cuenta. Comprueba si el correo ya está registrado.",
-      409: "Este correo ya está registrado. Inicia sesión con tu cuenta.",
-      422: "Revisa el correo y los requisitos de la contraseña.",
-      429: "Alcanzaste el límite de registros. Intenta nuevamente en una hora.",
-    };
-    return jsonResponse({ message: messages[response.status] ?? "No pudimos crear tu cuenta. Intenta nuevamente." }, response.status);
+    if (response.status === 429) return jsonResponse({ message: "Alcanzaste el límite de registros. Intenta nuevamente en una hora." }, 429);
+    const { status, ...error } = translateBackendError(response.status, await response.json().catch(() => null));
+    return jsonResponse(error, status);
   } catch { return unavailableResponse(); }
 }
 

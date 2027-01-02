@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { backendFetch, isSameOrigin, jsonResponse, unavailableResponse } from "@/lib/api/backend";
+import { translateBackendError } from "@/lib/api/backend-error";
 import { ACCESS_COOKIE } from "@/lib/auth/cookies";
 import { isAllowedApiPath } from "../application/allowed-api-path";
 
@@ -18,6 +19,10 @@ export async function handleCrmGateway(request: Request, context: { params: Prom
       body: request.method === "GET" ? undefined : await request.text(),
     });
     if (response.status >= 500) return unavailableResponse();
+    if (!response.ok) {
+      const { status, ...error } = translateBackendError(response.status, await response.json().catch(() => null));
+      return jsonResponse(error, status);
+    }
     return jsonResponse(await response.json(), response.status);
   } catch { return unavailableResponse(); }
 }

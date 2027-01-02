@@ -17,6 +17,7 @@ const user = {
 let access = "access-initial";
 let refresh = "refresh-initial";
 let unavailable = false;
+let inactive = false;
 let lastUpstreamRequest;
 let next;
 let logs = "";
@@ -40,7 +41,7 @@ const upstream = createServer(async (request, response) => {
   if (request.url === "/api/v1/auth/register") {
     const input = JSON.parse(body);
     if (input.email === "taken@example.com")
-      return reply(400, { detail: "Email exist" });
+      return reply(400, { detail: "Email is registerd" });
     if (input.email === "limited@example.com")
       return reply(429, { detail: "Rate limit exceeded" });
     return reply(201, {
@@ -78,6 +79,7 @@ const upstream = createServer(async (request, response) => {
     return reply(200, { detail: "Successfully logged out" });
   if (request.headers.authorization !== `Bearer ${access}`)
     return reply(401, { detail: "Invalid token" });
+  if (inactive) return reply(400, { detail: "User inactive o disabled" });
   if (request.url === "/api/v1/users/me") return reply(200, user);
   if (request.url.startsWith("/api/v1/admin"))
     return reply(403, { detail: "Insufficient permissions" });
@@ -309,6 +311,20 @@ test("CRM forwards the payload and bearer token while preserving backend permiss
       .status,
     403,
   );
+});
+
+test("a deactivated account is rejected as an ended session", async () => {
+  const cookies = cookieHeader(await login());
+  inactive = true;
+  try {
+    const response = await fetch(`${origin}/api/crm/customers`, {
+      headers: { Cookie: cookies },
+    });
+    assert.equal(response.status, 401);
+    assert.doesNotMatch(await response.text(), /inactive/);
+  } finally {
+    inactive = false;
+  }
 });
 
 test("expired access is rejected and refresh replaces both cookies", async () => {

@@ -111,4 +111,6 @@ sequenceDiagram
 | 429 | Demasiadas solicitudes | Pide esperar |
 | 503 | FastAPI falla, no responde o supera 15 segundos | «No pudimos conectar con el servidor…» |
 
-`ApiError` usa el campo `message` de la respuesta si existe; si no, el texto de `statusMessages` en `src/lib/api/client.ts`.
+`src/lib/api/backend-error.ts` traduce en el servidor los errores de FastAPI que pasan por el gateway y el registro: el texto original, en inglés, no llega al navegador. Un `detail` desconocido recibe el mensaje general de su código. La respuesta contiene `message` y `fields`, los nombres de los campos por corregir. `useMutation` los expone, `Field` los marca con `invalid` y el foco va al primero.
+
+Una cuenta desactivada recibe 400 de FastAPI; el gateway lo convierte en 401 para que la sesión termine.

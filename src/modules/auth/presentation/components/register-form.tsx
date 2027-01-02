@@ -15,7 +15,7 @@ import { useGuestRedirect } from "../hooks/use-guest-redirect";
 export function RegisterForm({ next }: { next: string }) {
   const router = useRouter();
   const { register } = useAuth();
-  const { run, pending, error } = useMutation();
+  const { run, pending, error, fields } = useMutation();
   useGuestRedirect(next);
   const loginUrl = `/login?next=${encodeURIComponent(safeReturnPath(next))}`;
 
@@ -37,7 +37,7 @@ export function RegisterForm({ next }: { next: string }) {
     <form onSubmit={submit} className="space-y-5">
       {error && <Notice>{error}</Notice>}
       <fieldset disabled={pending} className="space-y-5">
-        <Field label="Nombre">
+        <Field label="Nombre" invalid={fields.includes("firstname")}>
           <Input
             name="firstname"
             autoComplete="given-name"
@@ -45,7 +45,7 @@ export function RegisterForm({ next }: { next: string }) {
             maxLength={255}
           />
         </Field>
-        <Field label="Apellidos">
+        <Field label="Apellidos" invalid={fields.includes("lastname")}>
           <Input
             name="lastname"
             autoComplete="family-name"
@@ -53,7 +53,7 @@ export function RegisterForm({ next }: { next: string }) {
             maxLength={255}
           />
         </Field>
-        <Field label="Correo electrónico">
+        <Field label="Correo electrónico" invalid={fields.includes("email")}>
           <Input
             type="email"
             name="email"
@@ -63,7 +63,7 @@ export function RegisterForm({ next }: { next: string }) {
             placeholder="nombre@empresa.com"
           />
         </Field>
-        <Field label="Contraseña">
+        <Field label="Contraseña" invalid={fields.includes("password")}>
           <PasswordInput
             name="password"
             autoComplete="new-password"

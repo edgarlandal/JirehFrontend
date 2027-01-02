@@ -13,10 +13,12 @@ export function AssigneeField({
   value,
   required = false,
   customer = false,
+  invalid,
 }: {
   value?: string | null;
   required?: boolean;
   customer?: boolean;
+  invalid?: boolean;
 }) {
   const crm = useCrm();
   const user = useSession();
@@ -47,6 +49,7 @@ export function AssigneeField({
     <div className="space-y-3">
       <Field
         label={`Responsable${required ? "" : " (opcional)"}`}
+        invalid={invalid}
         hint={
           user.role === "admin"
             ? customer

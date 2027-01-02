@@ -42,7 +42,7 @@ export function TicketForm({
       <h3 className="font-medium">Nuevo ticket</h3>
       <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
-        <Field label="Asunto">
+        <Field label="Asunto" invalid={failure.fields.includes("subject")}>
           <Input
             name="subject"
             autoFocus
@@ -51,10 +51,13 @@ export function TicketForm({
             placeholder="¿Qué necesita el cliente?"
           />
         </Field>
-        <Field label="Descripción">
+        <Field
+          label="Descripción"
+          invalid={failure.fields.includes("description")}
+        >
           <Textarea name="description" required maxLength={20000} />
         </Field>
-        <Field label="Prioridad">
+        <Field label="Prioridad" invalid={failure.fields.includes("priority")}>
           <Select name="priority" defaultValue="NORMAL">
             {Object.entries(priorities).map(([key, label]) => (
               <option key={key} value={key}>
@@ -63,7 +66,9 @@ export function TicketForm({
             ))}
           </Select>
         </Field>
-        <AssigneeField />
+        <AssigneeField
+          invalid={failure.fields.includes("assigned_to_id")}
+        />
         <div className="flex gap-3">
           <Button type="submit">
             {pending ? "Guardando…" : "Crear ticket"}

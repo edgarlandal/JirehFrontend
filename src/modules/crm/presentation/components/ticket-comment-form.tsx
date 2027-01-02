@@ -17,7 +17,7 @@ export function TicketCommentForm({
   onSaved: () => void;
 }) {
   const crm = useCrm();
-  const { run, pending, error } = useMutation();
+  const { run, pending, error, fields } = useMutation();
   const [saved, setSaved] = useState(false);
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -36,7 +36,7 @@ export function TicketCommentForm({
   }
   return (
     <form onSubmit={submit} className="mb-7 max-w-2xl space-y-3">
-      <Field label="Agregar comentario">
+      <Field label="Agregar comentario" invalid={fields.includes("body")}>
         <Textarea
           name="body"
           required

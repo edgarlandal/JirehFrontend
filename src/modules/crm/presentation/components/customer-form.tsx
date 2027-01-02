@@ -55,7 +55,10 @@ export function CustomerForm({
     <form onSubmit={submit} className="max-w-2xl space-y-6 rounded-xl border bg-card p-5 sm:p-6">
       <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
-        <Field label="Nombre del cliente">
+        <Field
+          label="Nombre del cliente"
+          invalid={failure.fields.includes("name")}
+        >
           <Input
             name="name"
             autoFocus={Boolean(customer)}
@@ -66,7 +69,10 @@ export function CustomerForm({
           />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Tipo de cliente">
+          <Field
+            label="Tipo de cliente"
+            invalid={failure.fields.includes("customer_type")}
+          >
             <Select
               name="customer_type"
               defaultValue={customer?.customer_type ?? "COMPANY"}
@@ -78,7 +84,7 @@ export function CustomerForm({
               ))}
             </Select>
           </Field>
-          <Field label="Estado">
+          <Field label="Estado" invalid={failure.fields.includes("status")}>
             <Select name="status" defaultValue={customer?.status ?? "PROSPECT"}>
               {Object.entries(customerStatuses).map(([key, label]) => (
                 <option key={key} value={key}>
@@ -88,15 +94,25 @@ export function CustomerForm({
             </Select>
           </Field>
         </div>
-        <Field label="Identificador fiscal (opcional)">
+        <Field
+          label="Identificador fiscal (opcional)"
+          invalid={failure.fields.includes("tax_id")}
+        >
           <Input
             name="tax_id"
             maxLength={64}
             defaultValue={customer?.tax_id ?? ""}
           />
         </Field>
-        <AssigneeField customer value={customer?.assigned_to_id} />
-        <Field label="Notas (opcional)">
+        <AssigneeField
+          customer
+          value={customer?.assigned_to_id}
+          invalid={failure.fields.includes("assigned_to_id")}
+        />
+        <Field
+          label="Notas (opcional)"
+          invalid={failure.fields.includes("notes")}
+        >
           <Textarea
             name="notes"
             maxLength={20000}

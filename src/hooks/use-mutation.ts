@@ -9,14 +9,20 @@ export function useMutation() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [conflict, setConflict] = useState(false);
+  const [fields, setFields] = useState<string[]>([]);
 
   function focusTrigger() {
     if (trigger.current instanceof HTMLElement) trigger.current.focus();
   }
 
-  // The browser drops focus when the pending state disables the focused control.
   useEffect(() => {
-    if (!pending && document.activeElement === document.body) focusTrigger();
+    if (pending) return;
+    const invalid = trigger.current
+      ?.closest("form")
+      ?.querySelector<HTMLElement>('[aria-invalid="true"]');
+    if (invalid) invalid.focus();
+    // The browser drops focus when the pending state disables the focused control.
+    else if (document.activeElement === document.body) focusTrigger();
   }, [pending]);
 
   async function run(action: () => Promise<void>) {
@@ -26,10 +32,12 @@ export function useMutation() {
     setPending(true);
     setError(null);
     setConflict(false);
+    setFields([]);
     try {
       await action();
     } catch (error) {
       setConflict(error instanceof ApiError && error.status === 409);
+      setFields(error instanceof ApiError ? error.fields : []);
       setError(
         error instanceof Error
           ? error.message
@@ -44,8 +52,9 @@ export function useMutation() {
   function dismiss() {
     setError(null);
     setConflict(false);
+    setFields([]);
     focusTrigger();
   }
 
-  return { run, pending, error, conflict, dismiss };
+  return { run, pending, error, conflict, fields, dismiss };
 }
