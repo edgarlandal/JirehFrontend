@@ -16,4 +16,9 @@ export const httpTicketCommentRepository: TicketCommentRepository = {
       method: "POST",
       body: JSON.stringify(data),
     }),
+  update: (id, data) =>
+    request<TicketComment>(`${base}/${id}`, {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }),
 };

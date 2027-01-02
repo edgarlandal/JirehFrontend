@@ -2,7 +2,7 @@
 
 Detalla las tareas 10.2, 6.2 y 7.3 de [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md), desbloqueadas por los cambios A2 y A4 de la API. Escrito el 1 de enero de 2027.
 
-**Estado:** aprobado el 2 de enero de 2027. Las tareas 1 (`7fa20eb`) y 2 están hechas.
+**Estado:** aprobado el 2 de enero de 2027. Las tres tareas están hechas.
 
 ## Decisiones
 
@@ -135,7 +135,7 @@ Detalla las tareas 10.2, 6.2 y 7.3 de [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md), 
 
 ## Actualización de PLAN_DE_TRABAJO.md
 
-Puesto al día con la tarea 1. Al cerrar la 3 hay que actualizar allí el resumen de etapas, la matriz y el estado de 7.3.
+Puesto al día con las tres tareas.
 
 ## Cierre de cada tarea
 

@@ -18,6 +18,7 @@ const routes = new Map<string, string[]>([
   ["/tickets", ["GET", "POST"]],
   ["/tickets/:id", ["GET", "PATCH"]],
   ["/ticket-comments", ["GET", "POST"]],
+  ["/ticket-comments/:id", ["PATCH"]],
   ["/users/assignable", ["GET"]],
   ["/admin", ["GET", "POST"]],
   ["/admin/:id", ["PATCH", "DELETE"]],

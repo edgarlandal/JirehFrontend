@@ -57,7 +57,7 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 | `interactions` | `listInteractions`, `createInteraction`, `updateInteraction` | `GET` y `POST` en la lista; `PATCH` por id |
 | `appointments` | `listAppointments`, `createAppointment`, `updateAppointment` | `GET` y `POST` en la lista; `PATCH` por id |
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicket` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
-| `ticket-comments` | `listTicketComments`, `addTicketComment` | `GET` y `POST` en la lista |
+| `ticket-comments` | `listTicketComments`, `addTicketComment`, `updateTicketComment` | `GET` y `POST` en la lista; `PATCH` por id |
 | `users` | `listAssignableUsers` | `GET` en `/users/assignable` |
 | `admin` | Los del módulo [`users`](#users) | `GET` y `POST` en la lista; `PATCH` y `DELETE` por id |
 
@@ -95,7 +95,7 @@ FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazar�
 - **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
 - **Servicio:** lo gestiona solo un administrador. Desactivado, no se ofrece en tickets nuevos.
 - **Cita:** debe terminar después de empezar y tener responsable. El enlace de la reunión solo se abre si es `http` o `https`. La agenda las ordena por inicio ascendente; la ficha del cliente, descendente, para que las próximas salgan en la primera página.
-- **Comentario:** nace como «Solo para el equipo» (`is_internal`), que se puede desmarcar al escribirlo. No se edita: la API aún permite cambiar los ajenos.
+- **Comentario:** nace como «Solo para el equipo» (`is_internal`), que se puede desmarcar al escribirlo o editarlo. Cada quien edita los suyos; un administrador, todos. Se marca «Editado» si cambió más de un segundo después de crearse.
 - **Alcance de la agenda y la bandeja:** depende del responsable del cliente. Quien no es administrador no ve una cita ni un ticket asignado a su cuenta si el cliente es de otra persona; las pantallas lo avisan.
 - **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:
 

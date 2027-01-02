@@ -8,6 +8,10 @@ test("a known business error explains itself and names its field", () => {
     fields: ["assigned_to_id"],
   });
   expect(translateBackendError(409, { detail: "Record was modified" }).message).toBe("Otra persona modificó este registro.");
+  expect(translateBackendError(403, { detail: "Only the author or an administrator can edit it" })).toMatchObject({
+    status: 403,
+    message: "Solo el autor o un administrador puede editar este comentario.",
+  });
   expect(translateBackendError(409, { detail: "Cannot transition from OPEN to CLOSED" }).message).toMatch(/cambió de estado/);
 });
 
