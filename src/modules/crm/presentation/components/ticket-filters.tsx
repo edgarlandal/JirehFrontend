@@ -14,7 +14,8 @@ export function TicketFilters({
   values,
   onChange,
 }: {
-  customerId: string;
+  /** Contacts belong to a customer, so without one they are not offered. */
+  customerId?: string;
   values: FilterValues;
   onChange: (values: FilterValues) => void;
 }) {
@@ -42,7 +43,9 @@ export function TicketFilters({
             </Select>
           </Field>
           <AssigneeFilter value={values.assigned_to_id} />
-          <ContactFilter customerId={customerId} value={values.contact_id} />
+          {customerId && (
+            <ContactFilter customerId={customerId} value={values.contact_id} />
+          )}
           <ServiceFilter value={values.service_id} />
         </>
       }

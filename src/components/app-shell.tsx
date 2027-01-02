@@ -49,12 +49,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 const current =
                   pathname === href || pathname.startsWith(`${href}/`);
                 return (
-                  <li key={href} className="shrink-0">
+                  <li key={href} className="shrink-0 grow sm:grow-0">
                     <Link
                       href={href}
                       aria-current={current ? "page" : undefined}
                       className={cn(
-                        "flex min-h-11 items-center gap-3 border-b-3 px-3 text-sm font-medium -outline-offset-2 lg:border-b-0 lg:border-l-4 lg:px-5",
+                        "flex min-h-11 flex-col items-center gap-1 border-b-3 px-2 py-2 text-xs font-medium -outline-offset-2 sm:flex-row sm:gap-3 sm:px-3 sm:py-0 sm:text-sm lg:border-b-0 lg:border-l-4 lg:px-5",
                         current
                           ? "border-brand-orange lg:bg-white/10"
                           : "border-transparent hover:bg-white/10",

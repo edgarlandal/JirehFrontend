@@ -7,7 +7,13 @@ import type { Ticket } from "../../domain/entities/ticket";
 import { formatDate } from "@/shared/lib/format-date";
 import { memberName, priorities, ticketStatuses } from "../labels";
 
-export function TicketRow({ ticket }: { ticket: Ticket }) {
+export function TicketRow({
+  ticket,
+  showCustomer,
+}: {
+  ticket: Ticket;
+  showCustomer: boolean;
+}) {
   const user = useSession();
   return (
     <li className="py-5">
@@ -27,6 +33,12 @@ export function TicketRow({ ticket }: { ticket: Ticket }) {
           </StatusBadge>
         </div>
       </div>
+      {showCustomer && (
+        <p className="mt-1 break-words text-sm">
+          <span className="sr-only">Cliente: </span>
+          {ticket.customer_name}
+        </p>
+      )}
       <p className="mt-2 line-clamp-2 max-w-prose break-words text-sm leading-6 text-muted-foreground">
         {ticket.description}
       </p>
