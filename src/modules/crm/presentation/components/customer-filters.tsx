@@ -1,38 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
 import { Search } from "lucide-react";
 import { Field } from "@/components/ui/field";
 import { Input, Select } from "@/components/ui/input";
-import { loadAllPages } from "../../application/load-all-pages";
-import { useCrm } from "../hooks/use-crm";
 import type { FilterValues } from "../hooks/use-list-filters";
 import { customerStatuses, customerTypes } from "../labels";
+import { AssigneeFilter } from "./assignee-field";
 import { FilterForm } from "./filter-form";
-import { RecordField } from "./record-field";
-
-function OwnerFilter({ value }: { value?: string }) {
-  const crm = useCrm();
-  const load = useCallback(
-    async (signal: AbortSignal) => {
-      const team = await loadAllPages((offset) =>
-        crm.listAssignableUsers(offset, signal),
-      );
-      return team.map(({ id, name }) => ({ id, label: name }));
-    },
-    [crm],
-  );
-  return (
-    <RecordField
-      name="assigned_to_id"
-      label="Responsable"
-      emptyLabel="Todos"
-      loadingLabel="Cargando equipo…"
-      load={load}
-      value={value}
-    />
-  );
-}
 
 export function CustomerFilters({
   values,
@@ -66,7 +40,7 @@ export function CustomerFilters({
               ))}
             </Select>
           </Field>
-          {canFilterByOwner && <OwnerFilter value={values.assigned_to_id} />}
+          {canFilterByOwner && <AssigneeFilter value={values.assigned_to_id} />}
           <Field label="Alta desde">
             <Input type="date" name="from" defaultValue={values.from} />
           </Field>

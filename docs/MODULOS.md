@@ -48,7 +48,7 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 | `contacts` | `listContacts`, `createContact`, `updateContact`, `deactivateContact` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/contacts/{id}/deactivate` |
 | `services` | `listServices`, `createService`, `updateService`, `deactivateService` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/services/{id}/deactivate` |
 | `interactions` | `listInteractions`, `createInteraction`, `updateInteraction` | `GET` y `POST` en la lista; `PATCH` por id |
-| `appointments` | `listAppointments`, `createAppointment`, `updateAppointmentStatus` | `GET` y `POST` en la lista; `PATCH` por id |
+| `appointments` | `listAppointments`, `createAppointment`, `updateAppointment` | `GET` y `POST` en la lista; `PATCH` por id |
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicketStatus` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
 | `ticket-comments` | `listTicketComments`, `addTicketComment` | `GET` y `POST` en la lista |
 | `users` | `listAssignableUsers` | `GET` en `/users/assignable` |
@@ -63,13 +63,13 @@ El gateway responde 404 a cualquier otra operación. La lista vive en `applicati
 | `/clientes/nuevo` | `CustomerForm` | Alta |
 | `/clientes/[id]` | `CustomerDetail` | Datos, `CustomerForm` para editar y una pestaña por panel |
 | `/clientes/[id]?tab=interacciones` | `InteractionPanel` | Filtros en la URL, `InteractionForm`, `InteractionItem` |
-| `/clientes/[id]?tab=citas` | `AppointmentPanel` | `AppointmentForm`, `AppointmentRow` |
+| `/clientes/[id]?tab=citas` | `AppointmentPanel` | Filtros en la URL, `AppointmentForm`, `AppointmentRow` |
 | `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketForm`, `TicketRow` |
 | `/clientes/[id]?tab=contactos` | `ContactPanel` | Filtros en la URL, `ContactForm`, `ContactRow` |
 | `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | Cambio de estado y `TicketComments` |
 | `/servicios` | `ServiceList` | `ServiceForm`, `ServiceRow` |
 
-Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets, y `ServiceField`, los servicios activos en tickets; ambos usan `RecordField`. Contactos y servicios comparten además `ActiveFilter` y `ActiveActions`.
+Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `AssigneeFilter` y `ContactFilter` son sus versiones para filtrar. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets, y `ServiceField`, los servicios activos en tickets; ambos usan `RecordField`. Contactos y servicios comparten además `ActiveFilter` y `ActiveActions`.
 
 Los listados con filtros usan `useListFilters`, que los lee de la URL e ignora los inválidos, y `FilterForm`. `useSavedFocus` conserva el foco si un registro guardado deja de cumplir el filtro.
 
@@ -77,10 +77,10 @@ Los listados con filtros usan `useListFilters`, que los lee de la URL e ignora l
 
 FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazaría.
 
-- **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos e interacciones y comentar tickets. Se archiva y se reactiva desde su ficha, no en el formulario.
+- **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos, interacciones y citas, y comentar tickets. Se archiva y se reactiva desde su ficha, no en el formulario.
 - **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
 - **Servicio:** lo gestiona solo un administrador. Desactivado, no se ofrece en tickets nuevos.
-- **Cita:** debe terminar después de empezar y tener responsable.
+- **Cita:** debe terminar después de empezar y tener responsable. El enlace de la reunión solo se abre si es `http` o `https`. La lista sigue el orden de alta: la API aún no ordena por inicio.
 - **Comentario:** siempre se envía como interno.
 - **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:
 

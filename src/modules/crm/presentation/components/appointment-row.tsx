@@ -1,30 +1,54 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin } from "lucide-react";
+import { MapPin, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SaveError, SuccessMessage } from "@/components/ui/feedback";
+import { SaveError } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/input";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useSession } from "@/modules/auth/client";
-import type { Appointment } from "../../domain/entities/appointment";
+import { isWebUrl, type Appointment } from "../../domain/entities/appointment";
 import { optionValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { appointmentStatuses, formatDate, memberName } from "../labels";
+import { AppointmentForm } from "./appointment-form";
 
 export function AppointmentRow({
   appointment,
   onSaved,
+  onReload,
 }: {
   appointment: Appointment;
-  onSaved: () => void;
+  onSaved: (message: string) => void;
+  onReload: () => void;
 }) {
   const crm = useCrm();
   const user = useSession();
   const { run, pending, ...failure } = useMutation();
-  const [saved, setSaved] = useState(false);
+  const [editing, setEditing] = useState(false);
+  const [opened, setOpened] = useState(false);
   const start = new Date(appointment.starts_at);
+
+  if (editing)
+    return (
+      <li className="pt-5">
+        <AppointmentForm
+          customerId={appointment.customer_id}
+          appointment={appointment}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            onSaved("Cambios guardados.");
+          }}
+          onReload={() => {
+            setEditing(false);
+            onReload();
+          }}
+        />
+      </li>
+    );
+
   return (
     <li className="flex gap-4 py-5 sm:gap-5">
       <div
@@ -66,6 +90,29 @@ export function AppointmentRow({
                 {appointment.location}
               </p>
             )}
+            {appointment.meeting_url && (
+              <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+                <Video size={14} aria-hidden="true" className="shrink-0" />
+                {isWebUrl(appointment.meeting_url) ? (
+                  <a
+                    href={appointment.meeting_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-foreground underline underline-offset-4"
+                  >
+                    Abrir enlace de la reunión
+                    <span className="sr-only">
+                      {" "}
+                      de {appointment.title} (en otra pestaña)
+                    </span>
+                  </a>
+                ) : (
+                  <span className="min-w-0 break-all">
+                    {appointment.meeting_url}
+                  </span>
+                )}
+              </p>
+            )}
             {appointment.description && (
               <p className="mt-3 max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
                 {appointment.description}
@@ -80,14 +127,11 @@ export function AppointmentRow({
           onSubmit={(event) => {
             event.preventDefault();
             const data = new FormData(event.currentTarget);
-            setSaved(false);
             void run(async () => {
-              await crm.updateAppointmentStatus(
-                appointment.id,
-                optionValue(data, "status", appointmentStatuses),
-              );
-              setSaved(true);
-              onSaved();
+              await crm.updateAppointment(appointment, {
+                status: optionValue(data, "status", appointmentStatuses),
+              });
+              onSaved("Estado actualizado.");
             });
           }}
           className="mt-4 flex flex-wrap gap-2"
@@ -116,12 +160,24 @@ export function AppointmentRow({
           >
             {pending ? "Guardando…" : "Actualizar estado"}
           </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11"
+            disabled={pending}
+            aria-label={`Editar ${appointment.title}`}
+            // Mounts again when the form closes, which returns focus here.
+            autoFocus={opened}
+            onClick={() => {
+              setEditing(true);
+              setOpened(true);
+            }}
+          >
+            Editar
+          </Button>
         </form>
-        <SuccessMessage className="mt-3">
-          {saved && "Estado actualizado."}
-        </SuccessMessage>
         <div className="mt-3 empty:hidden">
-          <SaveError {...failure} onReload={onSaved} />
+          <SaveError {...failure} onReload={onReload} />
         </div>
       </div>
     </li>
