@@ -107,6 +107,7 @@ export function CustomerForm({
         <AssigneeField
           customer
           value={customer?.assigned_to_id}
+          valueName={customer?.assigned_to_name}
           invalid={failure.fields.includes("assigned_to_id")}
         />
         <Field
