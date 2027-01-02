@@ -43,3 +43,7 @@ export function localDateTime() {
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
 }
+
+export function memberName(name: string, isSelf: boolean) {
+  return isSelf ? `${name} (tú)` : name;
+}

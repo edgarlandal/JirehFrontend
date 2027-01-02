@@ -58,7 +58,8 @@ npm run test:integration # después de compilar
 | `/clientes/[id]/tickets/[ticketId]` | Detalle, cambio de estado y comentarios internos |
 
 - Un cliente archivado conserva su historial y admite comentarios en sus tickets. Hay que reactivarlo para crear registros nuevos.
-- Un administrador asigna responsables entre los miembros activos. Los demás solo pueden asignarse a sí mismos, porque la API no les ofrece el directorio del equipo; por eso ven a otras personas como «Miembro del equipo».
+- Cualquier miembro asigna citas y tickets a otro miembro activo, sin que eso le dé acceso al cliente. Solo un administrador cambia el responsable de un cliente.
+- Los comentarios de otras personas aparecen como «Miembro del equipo», porque la API no entrega el nombre de su autor.
 
 ## Sesión
 

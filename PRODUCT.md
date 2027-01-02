@@ -21,11 +21,11 @@ Centralizar clientes, interacciones, citas, tickets y comentarios. El usuario co
 - Creadores y autores determinados por la API. Responsable obligatorio en citas y opcional en clientes y tickets, sujeto a permisos.
 - La API conserva autorización y reglas de negocio. No se altera el backend.
 - Código simple, legible y responsabilidades separadas; evitar abstracciones y dependencias innecesarias.
-- Usuarios normales acceden a clientes asignados; administradores gestionan todos. El listado de empleados solo está disponible para administradores.
+- Usuarios normales acceden a clientes asignados; administradores gestionan todos. Todos pueden asignar citas y tickets a cualquier miembro activo, de quien solo ven el nombre; los datos de las cuentas son exclusivos de administradores.
 
 ## Evidence on Hand
 
-Diagrama suministrado y contratos en `../JirehCRMApi/app/schemas` y `app/api/routes`.
+Diagrama suministrado y contratos en `../JirehCRMApi/app/modules/*/presentation/http`.
 
 ## Product Principles
 

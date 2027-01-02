@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { useSession } from "@/modules/auth/client";
 import type { Ticket } from "../../domain/entities/ticket";
-import { formatDate, priorities, ticketStatuses } from "../labels";
+import { formatDate, memberName, priorities, ticketStatuses } from "../labels";
 
 export function TicketRow({ ticket }: { ticket: Ticket }) {
+  const user = useSession();
   return (
     <li className="py-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -27,12 +29,15 @@ export function TicketRow({ ticket }: { ticket: Ticket }) {
       <p className="mt-2 line-clamp-2 max-w-prose break-words text-sm leading-6 text-muted-foreground">
         {ticket.description}
       </p>
-      <time
-        dateTime={ticket.created_at}
-        className="mt-3 block text-xs text-muted-foreground"
-      >
-        {formatDate(ticket.created_at)}
-      </time>
+      <p className="mt-3 break-words text-xs text-muted-foreground">
+        Responsable:{" "}
+        {ticket.assigned_to_name
+          ? memberName(ticket.assigned_to_name, ticket.assigned_to_id === user.id)
+          : "Sin asignar"}{" "}
+        · Creado por{" "}
+        {memberName(ticket.created_by_name, ticket.created_by_id === user.id)} el{" "}
+        <time dateTime={ticket.created_at}>{formatDate(ticket.created_at)}</time>
+      </p>
     </li>
   );
 }

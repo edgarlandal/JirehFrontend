@@ -10,7 +10,7 @@ const routes = new Map<string, string[]>([
   ["/tickets", ["GET", "POST"]],
   ["/tickets/:id", ["GET", "PATCH"]],
   ["/ticket-comments", ["GET", "POST"]],
-  ["/admin", ["GET"]],
+  ["/users/assignable", ["GET"]],
 ]);
 
 export function isAllowedApiPath(path: string, method: string) {

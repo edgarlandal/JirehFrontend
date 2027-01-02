@@ -9,4 +9,8 @@ export interface InteractionInput {
 }
 export interface Interaction extends RecordDates, InteractionInput {
   created_by_id: string;
+  contact_id: string | null;
+  customer_name: string;
+  contact_name: string | null;
+  created_by_name: string;
 }

@@ -1,8 +1,5 @@
-export interface User {
+/** An active team member, as the API offers them to every role. */
+export interface AssignableUser {
   id: string;
-  firstname: string;
-  lastname: string;
-  email: string;
-  role: "admin" | "user";
-  is_active: boolean;
+  name: string;
 }

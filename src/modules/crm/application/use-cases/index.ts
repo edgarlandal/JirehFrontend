@@ -11,12 +11,12 @@ import { buildCreateInteraction } from "./create-interaction.use-case";
 import { buildCreateTicket } from "./create-ticket.use-case";
 import { buildGetCustomer } from "./get-customer.use-case";
 import { buildGetTicket } from "./get-ticket.use-case";
+import { buildListAssignableUsers } from "./list-assignable-users.use-case";
 import { buildListAppointments } from "./list-appointments.use-case";
 import { buildListCustomers } from "./list-customers.use-case";
 import { buildListInteractions } from "./list-interactions.use-case";
 import { buildListTicketComments } from "./list-ticket-comments.use-case";
 import { buildListTickets } from "./list-tickets.use-case";
-import { buildListUsers } from "./list-users.use-case";
 import { buildUpdateAppointmentStatus } from "./update-appointment-status.use-case";
 import { buildUpdateCustomer } from "./update-customer.use-case";
 import { buildUpdateTicketStatus } from "./update-ticket-status.use-case";
@@ -47,7 +47,7 @@ export function createCrmUseCases(repositories: CrmRepositories) {
     updateTicketStatus: buildUpdateTicketStatus(repositories.tickets),
     listTicketComments: buildListTicketComments(repositories.comments),
     addTicketComment: buildAddTicketComment(repositories.comments),
-    listUsers: buildListUsers(repositories.users),
+    listAssignableUsers: buildListAssignableUsers(repositories.users),
   };
 }
 

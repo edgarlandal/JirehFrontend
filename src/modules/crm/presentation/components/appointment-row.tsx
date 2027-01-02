@@ -11,7 +11,7 @@ import { useSession } from "@/modules/auth/client";
 import type { Appointment } from "../../domain/entities/appointment";
 import { optionValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
-import { appointmentStatuses, formatDate } from "../labels";
+import { appointmentStatuses, formatDate, memberName } from "../labels";
 
 export function AppointmentRow({
   appointment,
@@ -51,11 +51,14 @@ export function AppointmentRow({
                 {formatDate(appointment.ends_at)}
               </time>
             </p>
-            <p className="mt-2 text-xs text-muted-foreground">
+            <p className="mt-2 break-words text-xs text-muted-foreground">
               Responsable:{" "}
-              {appointment.assigned_to_id === user.id
-                ? `${user.firstname} ${user.lastname} (tú)`
-                : "Miembro del equipo"}
+              {memberName(
+                appointment.assigned_to_name,
+                appointment.assigned_to_id === user.id,
+              )}
+              {appointment.contact_name &&
+                ` · Contacto: ${appointment.contact_name}`}
             </p>
             {appointment.location && (
               <p className="mt-2 flex items-center gap-2 break-words text-sm text-muted-foreground">

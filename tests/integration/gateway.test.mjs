@@ -82,7 +82,7 @@ const upstream = createServer(async (request, response) => {
     return reply(401, { detail: "Invalid token" });
   if (inactive) return reply(400, { detail: "User inactive o disabled" });
   if (request.url === "/api/v1/users/me") return reply(200, user);
-  if (request.url.startsWith("/api/v1/admin"))
+  if (request.method === "PATCH" && "assigned_to_id" in JSON.parse(body))
     return reply(403, { detail: "Insufficient permissions" });
   if (request.method === "POST" || request.method === "PATCH")
     return reply(request.method === "POST" ? 201 : 200, {
@@ -318,8 +318,13 @@ test("CRM forwards the payload and bearer token while preserving backend permiss
   assert.deepEqual(JSON.parse(lastUpstreamRequest.body), payload);
   assert.equal(lastUpstreamRequest.authorization, `Bearer ${access}`);
   assert.equal(
-    (await fetch(`${origin}/api/crm/admin`, { headers: { Cookie: cookies } }))
-      .status,
+    (
+      await fetch(`${origin}/api/crm/customers/${id}`, {
+        method: "PATCH",
+        headers: { Origin: origin, Cookie: cookies },
+        body: JSON.stringify({ assigned_to_id: id }),
+      })
+    ).status,
     403,
   );
 });

@@ -49,7 +49,7 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 | `appointments` | `listAppointments`, `createAppointment`, `updateAppointmentStatus` | `GET` y `POST` en la lista; `PATCH` por id |
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicketStatus` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
 | `ticket-comments` | `listTicketComments`, `addTicketComment` | `GET` y `POST` en la lista |
-| `admin` | `listUsers` (solo administradores) | `GET` en la lista |
+| `users` | `listAssignableUsers` | `GET` en `/users/assignable` |
 
 El gateway responde 404 a cualquier otra operación. La lista vive en `application/allowed-api-path.ts`.
 
@@ -65,7 +65,7 @@ El gateway responde 404 a cualquier otra operación. La lista vive en `applicati
 | `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketForm`, `TicketRow` |
 | `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | Cambio de estado y `TicketComments` |
 
-Los tres paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` carga el equipo si el usuario es administrador; los demás solo pueden elegirse a sí mismos.
+Los tres paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores.
 
 ### Reglas que refleja la interfaz
 

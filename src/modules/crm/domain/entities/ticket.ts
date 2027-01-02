@@ -17,6 +17,15 @@ export interface TicketInput {
 export interface Ticket extends RecordDates, TicketInput {
   status: TicketStatus;
   created_by_id: string;
+  contact_id: string | null;
+  service_id: string | null;
+  resolved_at: string | null;
+  closed_at: string | null;
+  customer_name: string;
+  contact_name: string | null;
+  service_name: string | null;
+  assigned_to_name: string | null;
+  created_by_name: string;
 }
 
 // Mirrors the backend's allowed transitions; the API still validates each change.

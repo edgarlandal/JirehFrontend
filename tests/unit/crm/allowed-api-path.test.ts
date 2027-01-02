@@ -17,8 +17,10 @@ test.each([
   [`/tickets/${id}`, ["GET", "PATCH"]],
   ["/ticket-comments", ["GET", "POST"]],
   [`/ticket-comments/${id}`, []],
-  ["/admin", ["GET"]],
-  [`/admin/${id}`, []],
+  ["/users/assignable", ["GET"]],
+  ["/users", []],
+  ["/users/me", []],
+  ["/admin", []],
 ])("gateway allows only the operations in use on %s", (path, allowed) => {
   const methods = ["GET", "POST", "PATCH", "PUT", "DELETE"];
   expect(methods.filter((method) => isAllowedApiPath(path, method))).toEqual(allowed);
@@ -26,7 +28,6 @@ test.each([
 
 test.each([
   ["/auth/register", "POST"],
-  ["/users/me", "GET"],
   ["/contacts", "GET"],
   [`/customers/${id}/archive`, "POST"],
   [`/customers/${id}/unknown`, "GET"],
@@ -64,7 +65,7 @@ test("gateway allows every operation the screens use", async () => {
     updateTicketStatus: [id, "RESOLVED"],
     listTicketComments: [id, 0],
     addTicketComment: [id, "Nota"],
-    listUsers: [0],
+    listAssignableUsers: [0],
   };
   for (const [name, values] of Object.entries(args))
     await (crm[name as keyof typeof crm] as (...input: unknown[]) => Promise<unknown>)(...values);

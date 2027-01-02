@@ -6,8 +6,9 @@ import { useResource } from "@/hooks/use-resource";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/feedback";
-import type { User } from "../../domain/entities/user";
+import type { AssignableUser } from "../../domain/entities/user";
 import { useCrm } from "../hooks/use-crm";
+import { memberName } from "../labels";
 
 export function AssigneeField({
   value,
@@ -22,22 +23,23 @@ export function AssigneeField({
 }) {
   const crm = useCrm();
   const user = useSession();
+  const canAssign = !customer || user.role === "admin";
   const load = useCallback(
     async (signal: AbortSignal) => {
-      if (user.role !== "admin") return [user];
-      const users: User[] = [];
+      const users: AssignableUser[] = [];
+      if (!canAssign) return users;
       let offset = 0;
       while (true) {
-        const page = await crm.listUsers(offset, signal);
-        users.push(...page.items.filter((person) => person.is_active));
+        const page = await crm.listAssignableUsers(offset, signal);
+        users.push(...page.items);
         offset += page.limit;
         if (offset >= page.total) return users;
       }
     },
-    [crm, user],
+    [crm, canAssign],
   );
   const { data, loading, error, reload } = useResource(load);
-  if (customer && user.role !== "admin")
+  if (!canAssign)
     return (
       <p className="text-sm text-muted-foreground">
         Responsable: {user.firstname} {user.lastname}. Los nuevos clientes se
@@ -45,17 +47,31 @@ export function AssigneeField({
       </p>
     );
 
+  const team = data ?? [];
+  // Always first and in this order: if the selected option moved when the team
+  // arrives, the browser would reset the field and the assignee would be lost.
+  const pinned = [{ id: user.id, name: `${user.firstname} ${user.lastname}` }];
+  if (value && value !== user.id)
+    pinned.push(
+      team.find((person) => person.id === value) ?? {
+        id: value,
+        name: "Responsable actual",
+      },
+    );
+  const options = [
+    ...pinned,
+    ...team.filter((person) => !pinned.some(({ id }) => id === person.id)),
+  ];
+
   return (
     <div className="space-y-3">
       <Field
         label={`Responsable${required ? "" : " (opcional)"}`}
         invalid={invalid}
         hint={
-          user.role === "admin"
-            ? customer
-              ? "El responsable y los administradores podrán acceder al cliente y su historial. Sin responsable, solo los administradores tendrán acceso."
-              : "Asignar este seguimiento no concede acceso al cliente; el miembro debe ser también responsable del cliente."
-            : "Puedes asignarte el seguimiento. Para asignar a otro miembro, contacta al administrador."
+          customer
+            ? "El responsable y los administradores podrán acceder al cliente y su historial. Sin responsable, solo los administradores tendrán acceso."
+            : "Asignar este seguimiento no concede acceso al cliente; el miembro debe ser también responsable del cliente."
         }
       >
         <Select
@@ -67,15 +83,11 @@ export function AssigneeField({
           <option value="">
             {required ? "Selecciona un responsable" : "Sin asignar"}
           </option>
-          {(data ?? [user]).map((person) => (
+          {options.map((person) => (
             <option key={person.id} value={person.id}>
-              {person.firstname} {person.lastname}
-              {person.id === user.id ? " (tú)" : ""}
+              {memberName(person.name, person.id === user.id)}
             </option>
           ))}
-          {value && !(data ?? [user]).some((person) => person.id === value) && (
-            <option value={value}>Responsable actual</option>
-          )}
         </Select>
       </Field>
       {loading && (
