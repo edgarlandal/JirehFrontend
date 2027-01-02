@@ -1,6 +1,8 @@
 # Plan de trabajo: aprovechar toda la API
 
-Compara el front (`origin/main`, commit `f4b2f8f`) con `../JirehCRMApi` (rama `etapa-06-clientes`, commit `84f35d1`) el 1 de enero de 2027. Solo planifica: nada de lo descrito está implementado.
+Nació el 1 de enero de 2027 al comparar el front (`f4b2f8f`) con `../JirehCRMApi` (`84f35d1`). **Actualizado el 2 de enero de 2027**, con el front en `feat/weekly-agenda` (`7fa20eb`) y la API en su `main` (`814c25e`).
+
+De las 33 tareas, 29 están hechas. Faltan 6.2 y 7.3, que ya pueden empezar y se detallan en [PLAN_AGENDA_Y_COMENTARIOS.md](PLAN_AGENDA_Y_COMENTARIOS.md), y 8.3 y 8.4, bloqueadas por la API. La descripción de cada tarea se conserva como se planificó.
 
 **Decisiones tomadas**
 
@@ -8,121 +10,118 @@ Compara el front (`origin/main`, commit `f4b2f8f`) con `../JirehCRMApi` (rama `e
 | --- | --- |
 | Vistas generales | Agenda y bandeja de tickets, en la última etapa. La ficha del cliente sigue siendo el centro |
 | Registro público | Se mantiene |
+| Comentarios ajenos | Los edita un `ADMIN`; los demás, solo los propios |
 | Cambios en la API necesarios para esta versión | Nombres que faltan, edición de comentarios ajenos, contraseñas, orden de citas y ediciones simultáneas. Contratos en [Cambios que necesita la API](#cambios-que-necesita-la-api) |
-
-**Línea base:** `npm test` (58 pruebas), `npm run lint` y `npm run typecheck` terminan sin fallos. No se ejecutaron `npm run build` ni `npm run test:integration`. El árbol no estaba limpio: la rama `docs/frontend-architecture` tiene sin confirmar `docs/ARQUITECTURA.md` (antes `ARCHITECTURE.md`), `docs/FLUJO.md`, `docs/MODULOS.md` y sus enlaces en `README.md` y `AGENTS.md`. Hay que integrarla antes de la etapa 1.
 
 ## Resumen de etapas
 
-| Etapa | Rama | Contenido | Tareas | Requiere de la API |
-| --- | --- | --- | --- | --- |
-| 1 | `fix/api-contract` | Errores, gateway, ediciones parciales e IP | 5 | — |
-| 2 | `feat/assignees-and-names` | Responsables y nombres | 3 | A1 en 2.3 |
-| 3 | `feat/contacts` | Contactos | 3 | — |
-| 4 | `feat/service-catalog` | Catálogo de servicios | 3 | — |
-| 5 | `feat/customers-and-interactions` | Conflictos, archivado, filtros y edición de interacciones | 5 | A3 en 5.1 |
-| 6 | `feat/appointments` | Edición, enlace, contacto y filtros de citas | 2 | A4 en 6.2 |
-| 7 | `feat/tickets-and-comments` | Edición y filtros de tickets; comentarios | 3 | A2 en 7.3 |
-| 8 | `feat/profile-and-passwords` | Perfil, baja de cuenta y contraseñas | 4 | A5 en 8.3 y A6 en 8.4 |
-| 9 | `feat/user-administration` | Administración de usuarios | 3 | — |
-| 10 | `feat/general-views` | Bandeja de tickets y agenda | 2 | A4 en 10.2 |
+| Etapa | Rama | Contenido | Tareas | Requiere de la API | Estado |
+| --- | --- | --- | --- | --- | --- |
+| 1 | `fix/api-contract` | Errores, gateway, ediciones parciales e IP | 5 | — | Hecha. 1.5 se activa al desplegar |
+| 2 | `feat/assignees-and-names` | Responsables y nombres | 3 | A1, disponible | Hecha |
+| 3 | `feat/contacts` | Contactos | 3 | — | Hecha |
+| 4 | `feat/service-catalog` | Catálogo de servicios | 3 | — | Hecha |
+| 5 | `feat/customers-and-interactions` | Conflictos, archivado, filtros y edición de interacciones | 5 | A3, disponible | Hecha |
+| 6 | `feat/appointments` | Edición, enlace, contacto y filtros de citas | 2 | A4, disponible | Falta 6.2 |
+| 7 | `feat/tickets-and-comments` | Edición y filtros de tickets; comentarios | 3 | A2, disponible | Falta 7.3 |
+| 8 | `feat/profile-and-passwords` | Perfil, baja de cuenta y contraseñas | 4 | A5 en 8.3 y A6 en 8.4, **pendientes** | Bloqueadas 8.3 y 8.4 |
+| 9 | `feat/user-administration` | Administración de usuarios | 3 | — | Hecha |
+| 10 | `feat/general-views` y `feat/weekly-agenda` | Bandeja de tickets y agenda | 2 | A4, disponible | Hecha, sin integrar en `main` |
 
-Las etapas 3 y 4 son independientes entre sí. Las 8 y 9 solo dependen de la 1, la 2 y la tarea 4.1 (navegación), así que pueden adelantarse si la API se retrasa.
+Las tareas 6.2 y 7.3 irán juntas en `feat/appointments-and-comments`.
 
 ## Hallazgos confirmados
 
-Rutas relativas a `src/`, salvo `API:` (`../JirehCRMApi/`). `crm/` abrevia `modules/crm/` y `auth/`, `modules/auth/`.
+La evidencia describe el código de partida (`f4b2f8f`), no el actual. Rutas relativas a `src/`, salvo `API:` (`../JirehCRMApi/`). `crm/` abrevia `modules/crm/` y `auth/`, `modules/auth/`.
 
-| # | Resultado | Evidencia | Tarea |
-| --- | --- | --- | --- |
-| 1 | **Confirmado.** Un `USER` solo se ve a sí mismo; el administrador carga `/admin`. El gateway solo acepta un UUID tras el recurso | `crm/presentation/components/assignee-field.tsx:25` y `:29`; `crm/application/allowed-api-path.ts:18` | 2.2 |
-| 2 | **Confirmado**, con un matiz: los nombres también llegan en contactos. Ningún tipo los declara | `crm/domain/entities/appointment.ts:17`, `interaction.ts:10`, `ticket.ts:17`; `crm/presentation/components/appointment-row.tsx:58` | 2.1 |
-| 3 | **Confirmado.** El login también admite 1024, pero ahí no rechaza nada válido | `auth/domain/registration.ts:23`; `auth/presentation/components/register-form.tsx:72`; `API:app/modules/users/presentation/http/schemas/user.py` (`UserCreate`) | 1.3 |
-| 4 | **Confirmado.** Además, el gateway entrega al navegador el `detail` original en inglés | `lib/api/client.ts:27`; `crm/infrastructure/crm-gateway.ts:21`; `API:app/core/error_handlers.py` | 1.1 |
-| 5 | **Confirmado.** `jsonResponse` tampoco admite 204: `Response.json` no puede crear una respuesta sin cuerpo con ese código | `crm/infrastructure/crm-gateway.ts:21`; `lib/api/backend.ts:14`; `app/api/crm/[...path]/route.ts:3-5` | 1.2 y 9.3 |
-| 6 | **Confirmado.** Next completa `x-forwarded-for` solo si falta, por lo que conserva el valor que envíe el navegador: no es fiable por sí solo | `lib/api/backend.ts:6`; `node_modules/next/dist/server/base-server.js:565`; `API:app/core/rate_limit.py`; `API:scripts/entrypoint.sh:13` | 1.5 |
-| 7 | **Confirmado.** El menú, además, marca «Clientes» siempre como página actual | `auth/domain/redirect.ts:2`; `middleware.ts:12`; `components/app-shell.tsx:42-43` | 4.1, 4.2, 8.1, 9.1, 10.1 y 10.2 |
-| 8 | **Confirmado** | `README.md:50`; `PRODUCT.md:24` | 2.2 |
+| # | Resultado | Evidencia | Tarea | Estado |
+| --- | --- | --- | --- | --- |
+| 1 | **Confirmado.** Un `USER` solo se ve a sí mismo; el administrador carga `/admin`. El gateway solo acepta un UUID tras el recurso | `crm/presentation/components/assignee-field.tsx:25` y `:29`; `crm/application/allowed-api-path.ts:18` | 2.2 | Resuelto |
+| 2 | **Confirmado**, con un matiz: los nombres también llegan en contactos. Ningún tipo los declara | `crm/domain/entities/appointment.ts:17`, `interaction.ts:10`, `ticket.ts:17`; `crm/presentation/components/appointment-row.tsx:58` | 2.1 | Resuelto |
+| 3 | **Confirmado.** El login también admite 1024, pero ahí no rechaza nada válido | `auth/domain/registration.ts:23`; `auth/presentation/components/register-form.tsx:72`; `API:app/modules/users/presentation/http/schemas/user.py` (`UserCreate`) | 1.3 | Resuelto |
+| 4 | **Confirmado.** Además, el gateway entrega al navegador el `detail` original en inglés | `lib/api/client.ts:27`; `crm/infrastructure/crm-gateway.ts:21`; `API:app/core/error_handlers.py` | 1.1 | Resuelto |
+| 5 | **Confirmado.** `jsonResponse` tampoco admite 204: `Response.json` no puede crear una respuesta sin cuerpo con ese código | `crm/infrastructure/crm-gateway.ts:21`; `lib/api/backend.ts:14`; `app/api/crm/[...path]/route.ts:3-5` | 1.2 y 9.3 | Resuelto |
+| 6 | **Confirmado.** Next completa `x-forwarded-for` solo si falta, por lo que conserva el valor que envíe el navegador: no es fiable por sí solo | `lib/api/backend.ts:6`; `node_modules/next/dist/server/base-server.js:565`; `API:app/core/rate_limit.py`; `API:scripts/entrypoint.sh:13` | 1.5 | Código listo; se activa al desplegar |
+| 7 | **Confirmado.** El menú, además, marca «Clientes» siempre como página actual | `auth/domain/redirect.ts:2`; `middleware.ts:12`; `components/app-shell.tsx:42-43` | 4.1, 4.2, 8.1, 9.1, 10.1 y 10.2 | Resuelto |
+| 8 | **Confirmado** | `README.md:50`; `PRODUCT.md:24` | 2.2 | Resuelto |
 
 **Hallazgos añadidos**
 
-| # | Hallazgo | Evidencia | Tarea |
-| --- | --- | --- | --- |
-| 9 | Un administrador no puede editar un cliente cuyo responsable esté inactivo sin cambiar también el responsable. El formulario siempre envía `assigned_to_id`, y la API exige que esté activo cada vez que lo recibe (422) | `crm/presentation/components/customer-form.tsx:44-46`; `API:app/shared/crm/application/use_cases/crm_relations.py:43-44` y `:103-104` | 1.4 |
-| 10 | Una cuenta desactivada con sesión abierta recibe 400 en el CRM y ve «Revisa los datos». `/api/auth/session` sí lo convierte en 401 | `auth/infrastructure/auth-http-handlers.ts:103`; `crm/infrastructure/crm-gateway.ts:21`; `API:app/modules/auth/presentation/http/dependencies.py` | 1.1 |
-| 11 | Dos ediciones simultáneas se pisan sin aviso. Hoy un 409 solo indica un cliente archivado, una transición no permitida o un conflicto de integridad, nunca que otra persona editó el registro | Ningún `PATCH` de la API recibe una versión | 5.1 |
-| 12 | Los listados se ordenan por `created_at` descendente. Las citas no aparecen por fecha de inicio | `API:app/shared/crm/infrastructure/persistence/repositories/crm_repository.py` (`order_by`) | 6.2 y 10.2 |
-| 13 | El alcance depende del responsable del **cliente**. Un `USER` asignado a una cita o un ticket de un cliente ajeno no los ve | `API:docs/CRM.md`, «Autorización y validaciones» | 10.1 y 10.2 |
-| 14 | El alta de usuarios siempre crea un `USER`, también desde `/admin` | `API:app/modules/users/application/use_cases/create_user.py` | 9.2 |
-| 15 | La búsqueda de tickets solo mira el asunto; la de contactos, nombre, apellido y correo por separado: «Ana López» no encuentra a Ana López | `search_fields` en los repositorios de la API | 3.2 y 7.2 |
-
-**Documentos que contradicen al código:** los del hallazgo 8. `PRODUCT.md` cita además `../JirehCRMApi/app/schemas` y `app/api/routes` como origen de los contratos, que ahora están en `app/modules/*/presentation/http`. Se corrige en 2.2.
+| # | Hallazgo | Evidencia | Tarea | Estado |
+| --- | --- | --- | --- | --- |
+| 9 | Un administrador no puede editar un cliente cuyo responsable esté inactivo sin cambiar también el responsable. El formulario siempre envía `assigned_to_id`, y la API exige que esté activo cada vez que lo recibe (422) | `crm/presentation/components/customer-form.tsx:44-46`; `API:app/shared/crm/application/use_cases/crm_relations.py:43-44` y `:103-104` | 1.4 | Resuelto |
+| 10 | Una cuenta desactivada con sesión abierta recibe 400 en el CRM y ve «Revisa los datos». `/api/auth/session` sí lo convierte en 401 | `auth/infrastructure/auth-http-handlers.ts:103`; `crm/infrastructure/crm-gateway.ts:21`; `API:app/modules/auth/presentation/http/dependencies.py` | 1.1 | Resuelto |
+| 11 | Dos ediciones simultáneas se pisan sin aviso. Hoy un 409 solo indica un cliente archivado, una transición no permitida o un conflicto de integridad, nunca que otra persona editó el registro | Ningún `PATCH` de la API recibe una versión | 5.1 | Resuelto |
+| 12 | Los listados se ordenan por `created_at` descendente. Las citas no aparecen por fecha de inicio | `API:app/shared/crm/infrastructure/persistence/repositories/crm_repository.py` (`order_by`) | 6.2 y 10.2 | Resuelto en la agenda; falta 6.2 |
+| 13 | El alcance depende del responsable del **cliente**. Un `USER` asignado a una cita o un ticket de un cliente ajeno no los ve | `API:docs/CRM.md`, «Autorización y validaciones» | 10.1 y 10.2 | Vigente; las pantallas lo avisan |
+| 14 | El alta de usuarios siempre crea un `USER`, también desde `/admin` | `API:app/modules/users/application/use_cases/create_user.py` | 9.2 | Vigente; el rol se cambia después |
+| 15 | La búsqueda de tickets solo mira el asunto; la de contactos, nombre, apellido y correo por separado: «Ana López» no encuentra a Ana López | `search_fields` en los repositorios de la API | 3.2 y 7.2 | Vigente; el campo explica dónde busca |
 
 ## Matriz de operaciones
 
-Las 47 operaciones de `openapi.json`, bajo `/api/v1`. La evidencia son archivos del front; «gateway» es `allowed-api-path.ts`.
+Las 47 operaciones de `openapi.json`, bajo `/api/v1`. Los casos de uso y pantallas de cada una están en [MODULOS.md](MODULOS.md).
 
 ### Salud, sesión y usuarios
 
-| Operación | Situación | Evidencia | Etapa |
-| --- | --- | --- | --- |
-| `GET /health` | No aplica: supervisión | — | — |
-| `GET /health/ready` | No aplica: supervisión | — | — |
-| `POST /auth/login` | Completo | `auth-http-handlers.ts:7` | — |
-| `POST /auth/refresh` | Completo | `auth-http-handlers.ts:48` | — |
-| `POST /auth/logout` | Completo | `auth-http-handlers.ts:30` | — |
-| `POST /auth/register` | Parcial: límite de contraseña | `auth-http-handlers.ts:72`; `registration.ts:23` | 1 |
-| `POST /users` | No aplica: equivale al alta de `/admin` | — | — |
-| `GET /users/assignable` | Falta | El gateway no tiene `users` | 2 |
-| `GET /users/me` | Completo | `auth-http-handlers.ts:102` | — |
-| `PATCH /users/me` | Falta | Sin manejador | 8 |
-| `DELETE /users/me` | Falta | Sin manejador | 8 |
-| `GET /admin` | Parcial: solo llena el selector de responsable | `http-user.repository.ts:10`; gateway `:10` | 9 |
-| `POST /admin` | Falta | Gateway `:10` | 9 |
-| `GET /admin/{id}` | No aplica: la lista ya trae todos los campos | — | — |
-| `PATCH /admin/{id}` | Falta | Gateway `:10` | 9 |
-| `DELETE /admin/{id}` | Falta | Gateway `:10`; `route.ts` sin `DELETE` | 9 |
+| Operación | Situación | Tarea |
+| --- | --- | --- |
+| `GET /health` | No aplica: supervisión | — |
+| `GET /health/ready` | No aplica: supervisión | — |
+| `POST /auth/login` | Completo | — |
+| `POST /auth/refresh` | Completo | — |
+| `POST /auth/logout` | Completo | — |
+| `POST /auth/register` | Completo | 1.3 |
+| `POST /users` | No aplica: equivale al alta de `/admin` | — |
+| `GET /users/assignable` | Completo | 2.2 |
+| `GET /users/me` | Completo | — |
+| `PATCH /users/me` | Completo | 8.1 |
+| `DELETE /users/me` | Completo | 8.2 |
+| `GET /admin` | Completo | 9.1 |
+| `POST /admin` | Completo | 9.2 |
+| `GET /admin/{id}` | No aplica: la lista ya trae todos los campos | — |
+| `PATCH /admin/{id}` | Completo | 9.2 |
+| `DELETE /admin/{id}` | Completo | 9.3 |
 
 ### Clientes, contactos y catálogo
 
-| Operación | Situación | Evidencia | Etapa |
-| --- | --- | --- | --- |
-| `GET /customers` | Parcial: faltan tipo, responsable y fechas | `customer-list.tsx:31-33` | 5 |
-| `POST /customers` | Completo | `http-customer.repository.ts:12` | — |
-| `GET /customers/{id}` | Completo | `http-customer.repository.ts:11` | — |
-| `PATCH /customers/{id}` | Parcial: hallazgo 9 | `customer-form.tsx:46` | 1 |
-| `POST /customers/{id}/archive` | Falta: se archiva editando el estado | `customer-form.tsx:39` | 5 |
-| `GET /contacts` | Falta | El gateway no tiene `contacts` | 3 |
-| `POST /contacts` | Falta | Ídem | 3 |
-| `GET /contacts/{id}` | No aplica: la lista ya trae todos los campos | — | — |
-| `PATCH /contacts/{id}` | Falta | Ídem | 3 |
-| `POST /contacts/{id}/deactivate` | Falta | Ídem | 3 |
-| `GET /services` | Falta | El gateway no tiene `services` | 4 |
-| `POST /services` | Falta | Ídem | 4 |
-| `GET /services/{id}` | No aplica: la lista ya trae todos los campos | — | — |
-| `PATCH /services/{id}` | Falta | Ídem | 4 |
-| `POST /services/{id}/deactivate` | Falta | Ídem | 4 |
+| Operación | Situación | Tarea |
+| --- | --- | --- |
+| `GET /customers` | Completo | 5.3 |
+| `POST /customers` | Completo | — |
+| `GET /customers/{id}` | Completo | — |
+| `PATCH /customers/{id}` | Completo | 1.4 y 5.1 |
+| `POST /customers/{id}/archive` | Completo | 5.2 |
+| `GET /contacts` | Completo | 3.1 y 3.2 |
+| `POST /contacts` | Completo | 3.1 |
+| `GET /contacts/{id}` | No aplica: la lista ya trae todos los campos | — |
+| `PATCH /contacts/{id}` | Completo | 3.2 |
+| `POST /contacts/{id}/deactivate` | Completo | 3.2 |
+| `GET /services` | Completo | 4.2 |
+| `POST /services` | Completo | 4.3 |
+| `GET /services/{id}` | No aplica: la lista ya trae todos los campos | — |
+| `PATCH /services/{id}` | Completo | 4.3 |
+| `POST /services/{id}/deactivate` | Completo | 4.3 |
 
 ### Seguimiento
 
-| Operación | Situación | Evidencia | Etapa |
-| --- | --- | --- | --- |
-| `GET /interactions` | Parcial: sin nombres ni filtros | `http-interaction.repository.ts:9`; `interaction.ts:10` | 2 y 5 |
-| `POST /interactions` | Parcial: sin contacto | `interaction.ts:4` | 3 |
-| `GET /interactions/{id}` | No aplica: la lista ya trae todos los campos | — | — |
-| `PATCH /interactions/{id}` | Falta | Gateway `:6` | 5 |
-| `GET /appointments` | Parcial: sin nombres, `meeting_url` ni filtros | `http-appointment.repository.ts:9`; `appointment.ts:17` | 2, 6 y 10 |
-| `POST /appointments` | Parcial: sin contacto ni `meeting_url` | `appointment.ts:8` | 3 y 6 |
-| `GET /appointments/{id}` | No aplica: la lista ya trae todos los campos | — | — |
-| `PATCH /appointments/{id}` | Parcial: solo el estado | `http-appointment.repository.ts:19` | 6 |
-| `GET /tickets` | Parcial: sin nombres, filtros ni búsqueda | `http-ticket.repository.ts:9`; `ticket.ts:17` | 2, 7 y 10 |
-| `POST /tickets` | Parcial: sin contacto ni servicio | `ticket.ts:10` | 3 y 4 |
-| `GET /tickets/{id}` | Parcial: sin nombres, `resolved_at` ni `closed_at` | `http-ticket.repository.ts:14` | 2 y 7 |
-| `PATCH /tickets/{id}` | Parcial: solo el estado | `http-ticket.repository.ts:20` | 7 |
-| `GET /ticket-comments` | Parcial: no muestra si es interno; sin autor en la API | `ticket-comment-item.tsx:23` | 2 y 7 |
-| `POST /ticket-comments` | Parcial: `is_internal` siempre es `true` | `add-ticket-comment.use-case.ts:5` | 7 |
-| `GET /ticket-comments/{id}` | No aplica: la lista ya trae todos los campos | — | — |
-| `PATCH /ticket-comments/{id}` | Falta | Gateway `:9` | 7 |
+| Operación | Situación | Tarea |
+| --- | --- | --- |
+| `GET /interactions` | Completo | 2.1 y 5.5 |
+| `POST /interactions` | Completo | 3.3 |
+| `GET /interactions/{id}` | No aplica: la lista ya trae todos los campos | — |
+| `PATCH /interactions/{id}` | Completo | 5.4 |
+| `GET /appointments` | Parcial: la ficha del cliente no ordena por inicio | 6.2 |
+| `POST /appointments` | Completo | 3.3 y 6.1 |
+| `GET /appointments/{id}` | No aplica: la lista ya trae todos los campos | — |
+| `PATCH /appointments/{id}` | Completo | 6.1 |
+| `GET /tickets` | Completo | 2.1, 7.2 y 10.1 |
+| `POST /tickets` | Completo | 3.3 y 4.3 |
+| `GET /tickets/{id}` | Completo | 2.1 y 7.1 |
+| `PATCH /tickets/{id}` | Completo | 7.1 |
+| `GET /ticket-comments` | Completo | 2.3 y 7.3 |
+| `POST /ticket-comments` | Completo | 7.3 |
+| `GET /ticket-comments/{id}` | No aplica: la lista ya trae todos los campos | — |
+| `PATCH /ticket-comments/{id}` | Falta | 7.3 |
 
 ## Forma de trabajo
 
@@ -421,6 +420,7 @@ El catálogo vive en el módulo `crm`, porque los tickets lo referencian.
 
 ### 6.2 Filtrar y ordenar las citas del cliente
 
+- **Estado:** Filtros hechos; **falta el orden**. A4 ya está disponible.
 - **Objetivo:** filtros por estado, responsable, contacto y fechas, ordenadas por inicio. **Requiere A4.**
 - **Archivos:** `appointment-panel.tsx`, `list-appointments.use-case.ts`, adaptador.
 - **Gateway y permisos:** sin cambios.
@@ -456,6 +456,7 @@ El catálogo vive en el módulo `crm`, porque los tickets lo referencian.
 
 ### 7.3 Editar comentarios y elegir su visibilidad 🔒
 
+- **Estado:** Visibilidad al crear hecha; **falta editar**. A2 ya está disponible y el gateway, autorizado.
 - **Objetivo:** editar los comentarios propios y decidir `is_internal`. **Requiere A2:** sin ese cambio, cualquiera con acceso al ticket puede editar los ajenos llamando a la API.
 - **Diseño:** interno sigue siendo el valor inicial. Como hoy no hay acceso de clientes, la opción se llama «Solo para el equipo» y aclara que nada se envía al cliente.
 - **Archivos:** `add-ticket-comment.use-case.ts`, `update-ticket-comment.use-case.ts`, adaptador, `ticket-comment-form.tsx`, `ticket-comment-item.tsx`.
@@ -493,6 +494,7 @@ Estas operaciones cambian la sesión, así que van en `/api/auth/*` con manejado
 
 ### 8.3 Cambiar la contraseña 🔒
 
+- **Estado:** **Bloqueada** por A5.
 - **Objetivo:** cambiarla conociendo la actual. **Requiere A5.**
 - **Diseño:** la API cierra las demás sesiones y devuelve tokens nuevos, que el manejador guarda en las cookies. Se ejecuta dentro de `withSessionLock`. La regla de contraseña se extrae de `registration.ts` para compartirla.
 - **Archivos:** `auth-http-handlers.ts`, `app/api/auth/password/route.ts`, `auth/domain/password.ts`, caso `change-password`, `password-form.tsx`.
@@ -503,6 +505,7 @@ Estas operaciones cambian la sesión, así que van en `/api/auth/*` con manejado
 
 ### 8.4 Recuperar la contraseña 🔒
 
+- **Estado:** **Bloqueada** por A6 y por la elección de un servicio de correo.
 - **Objetivo:** volver a entrar sin ayuda. **Requiere A6** y un servicio de correo, que hoy no existe.
 - **Diseño:** páginas públicas `/recuperar` y `/restablecer`. El código llega en el fragmento de la URL (`#`), que no se envía al servidor ni queda en registros, y se borra de la barra al leerlo.
 - **Archivos:** manejadores, `app/recuperar/page.tsx`, `app/restablecer/page.tsx`, dos formularios, enlace en `login-form.tsx`.
@@ -579,16 +582,16 @@ Ambas avisan a un `USER` de que solo incluyen sus clientes: un seguimiento asign
 
 ## Cambios que necesita la API
 
-Los hace su propio plan; este repositorio no la modifica. Todos son adicionales: no rompen el front actual. Conviene coordinarlos con sus etapas 7 a 12, que están migrando esos mismos módulos, y regenerar `openapi.json`.
+Los hace su propio plan; este repositorio no la modifica. Todos son adicionales: no rompen el front actual.
 
-| # | Bloquea | Contrato propuesto |
-| --- | --- | --- |
-| A1 | 2.3 | `TicketCommentResponse.author_name: string` y `CustomerResponse.assigned_to_name: string \| null`, de solo lectura y calculados en la misma consulta |
-| A2 | 7.3 | `PATCH /ticket-comments/{id}`: 403 si el actor no es el autor ni `ADMIN`. Sigue siendo 404 sin acceso al ticket |
-| A3 | 5.1 | `expected_updated_at: datetime` opcional en el `PATCH` de los siete recursos del CRM. Si no coincide con el valor actual: 409 `{"detail": "Record was modified"}`. Comparación y escritura atómicas. Amplía su paso 10.6, que solo cubre tickets |
-| A4 | 6.2 y 10.2 | `GET /appointments?order_by=starts_at&order=asc`. Lista cerrada de valores, desempate por `id`; sin el parámetro, el orden actual |
-| A5 | 8.3 | `POST /users/me/password` con `{current_password, new_password}` → 200 `TokenRespose`. Revoca las demás sesiones. 422 con `field` si la actual no coincide. Límite propio |
-| A6 | 8.4 | `POST /auth/password-reset` con `{email}` → 202 siempre igual. `POST /auth/password-reset/confirm` con `{token, new_password}` → 204 y cierra todas las sesiones. Código de un solo uso, con caducidad corta y guardado como hash. Límites por IP y por correo |
+| # | Tarea | Contrato propuesto | Estado |
+| --- | --- | --- | --- |
+| A1 | 2.3 | `TicketCommentResponse.author_name: string` y `CustomerResponse.assigned_to_name: string \| null`, de solo lectura y calculados en la misma consulta | Disponible |
+| A2 | 7.3 | `PATCH /ticket-comments/{id}`: 403 si el actor no es el autor ni `ADMIN`. Sigue siendo 404 sin acceso al ticket | Disponible |
+| A3 | 5.1 | `expected_updated_at: datetime` opcional en el `PATCH` de los siete recursos del CRM. Si no coincide con el valor actual: 409 `{"detail": "Record was modified"}`. Comparación y escritura atómicas. Amplía su paso 10.6, que solo cubre tickets | Disponible |
+| A4 | 6.2 y 10.2 | `GET /appointments?order_by=starts_at&order=asc`. Lista cerrada de valores, desempate por `id`; sin el parámetro, el orden actual | Disponible |
+| A5 | 8.3 | `POST /users/me/password` con `{current_password, new_password}` → 200 `TokenRespose`. Revoca las demás sesiones. 422 con `field` si la actual no coincide. Límite propio | **Pendiente** |
+| A6 | 8.4 | `POST /auth/password-reset` con `{email}` → 202 siempre igual. `POST /auth/password-reset/confirm` con `{token, new_password}` → 204 y cierra todas las sesiones. Código de un solo uso, con caducidad corta y guardado como hash. Límites por IP y por correo | **Pendiente** |
 
 **Recomendadas, sin bloquear:**
 
@@ -599,18 +602,17 @@ Los hace su propio plan; este repositorio no la modifica. Todos son adicionales:
 
 | Decisión | Afecta | Recomendación |
 | --- | --- | --- |
-| ¿Qué servicio enviará los correos de recuperación, y quién lo administra? | 8.4 | Decidirlo antes de A6. Mientras tanto, 8.1 a 8.3 pueden entregarse |
-| ¿Cómo se publicará el front: qué proxy lo precede y por dónde llega a la API? | 1.5 | Integrar el código con la variable sin definir y activarla al desplegar |
-| ¿Puede un `ADMIN` editar comentarios ajenos? | A2 y 7.3 | Sí, como gestiona los demás recursos |
-| ¿Quien tiene asignado un seguimiento debe verlo aunque el cliente sea ajeno? | A8 y 10 | Resolverlo antes de la etapa 10: cambia lo que significa «Asignados a mí» |
+| ¿Qué servicio enviará los correos de recuperación, y quién lo administra? | 8.4 | Decidirlo antes de A6 |
+| ¿Cómo se publicará el front: qué proxy lo precede y por dónde llega a la API? | 1.5 | El código está integrado, con la variable sin definir. Activarla al desplegar |
+| ¿Quien tiene asignado un seguimiento debe verlo aunque el cliente sea ajeno? | A8 y 10 | Hoy no lo ve, y la agenda y la bandeja lo avisan. Si debe verlo, hace falta A8 |
 
 ## Riesgos
 
 | Riesgo | Cómo se reduce |
 | --- | --- |
-| El registro público sigue abierto: cualquiera con acceso a la aplicación crea una cuenta activa, ve los nombres del equipo desde la etapa 2 y el catálogo desde la 4 | No ve clientes ajenos. Limitar el acceso por red, o reconsiderarlo al terminar 9.2, cuando el administrador ya pueda crear cuentas |
-| La API se retrasa y bloquea tareas | Solo dependen 2.3, 5.1, 6.2, 7.3, 8.3, 8.4 y 10.2. El resto de cada etapa puede entregarse |
-| Enviar `expected_updated_at` a una API que no lo conoce devuelve 422 en todas las ediciones | Publicar A3 primero y comprobarlo en `openapi.json` |
+| El registro público sigue abierto: cualquiera con acceso a la aplicación crea una cuenta activa, ve los nombres del equipo desde la etapa 2 y el catálogo desde la 4 | No ve clientes ajenos. Limitar el acceso por red, o reconsiderarlo ahora que el administrador ya puede crear cuentas |
+| La API se retrasa y bloquea tareas | Solo quedan 8.3 y 8.4 |
+| Desplegar el front con una API anterior a A3 o A4 devuelve 422 en las ediciones y en la agenda | Desplegar primero la API |
 | Activar mal la IP de confianza permite evadir el límite de login | Apagada por defecto, prueba de falsificación y requisitos de despliegue en 1.5 |
 | El gateway crece y abre de más | Una ruta por tarea, prueba de los métodos cerrados y autorización expresa |
 | El módulo `crm` crece con contactos y catálogo | Mantener archivos por recurso; valorar la división si el catálogo gana reglas propias |
@@ -627,6 +629,6 @@ Los hace su propio plan; este repositorio no la modifica. Todos son adicionales:
 
 ## No verificado
 
-- El front no se probó contra la API en ejecución: los hallazgos salen de leer el código de ambos proyectos.
+- El front no se recorrió contra la API en ejecución: las comprobaciones en navegador usan una API simulada.
 - No se comprobó que `openapi.json` coincida con la API en marcha; su documentación afirma que es idéntico.
 - El comportamiento de Uvicorn con varios proxies debe probarse en el entorno real.
