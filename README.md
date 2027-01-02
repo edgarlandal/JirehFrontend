@@ -58,7 +58,9 @@ npm run test:integration # después de compilar
 
 ## Documentación
 
-- [ARCHITECTURE.md](ARCHITECTURE.md): módulos, límites y flujo de datos.
+- [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md): capas, límites y decisiones.
+- [docs/FLUJO.md](docs/FLUJO.md): sesión, carga de datos, guardado y errores.
+- [docs/MODULOS.md](docs/MODULOS.md): contenido de `auth`, `crm` y las piezas compartidas.
 - [AGENTS.md](AGENTS.md): reglas del código y cómo añadir una pantalla.
 - [DESIGN.md](DESIGN.md): colores, tipografía y componentes.
 - [PRODUCT.md](PRODUCT.md): usuarios, alcance y principios.
