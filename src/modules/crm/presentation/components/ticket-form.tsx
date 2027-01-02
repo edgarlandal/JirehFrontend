@@ -9,6 +9,7 @@ import { optionValue, requiredText, textValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { priorities } from "../labels";
 import { AssigneeField } from "./assignee-field";
+import { ContactField } from "./contact-field";
 import type { CreateFormProps } from "./create-panel";
 
 export function TicketForm({
@@ -25,6 +26,7 @@ export function TicketForm({
     void run(async () => {
       await crm.createTicket({
         customer_id: customerId,
+        contact_id: textValue(form, "contact_id") || null,
         subject: requiredText(form, "subject", "Asunto"),
         description: requiredText(form, "description", "Descripción"),
         priority: optionValue(form, "priority", priorities),
@@ -66,6 +68,10 @@ export function TicketForm({
             ))}
           </Select>
         </Field>
+        <ContactField
+          customerId={customerId}
+          invalid={failure.fields.includes("contact_id")}
+        />
         <AssigneeField
           invalid={failure.fields.includes("assigned_to_id")}
         />

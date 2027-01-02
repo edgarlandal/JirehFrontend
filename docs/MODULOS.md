@@ -45,6 +45,7 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 | Recurso | Casos de uso | Operaciones del gateway |
 | --- | --- | --- |
 | `customers` | `listCustomers`, `getCustomer`, `createCustomer`, `updateCustomer` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
+| `contacts` | `listContacts`, `createContact`, `updateContact`, `deactivateContact` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/contacts/{id}/deactivate` |
 | `interactions` | `listInteractions`, `createInteraction` | `GET` y `POST` en la lista |
 | `appointments` | `listAppointments`, `createAppointment`, `updateAppointmentStatus` | `GET` y `POST` en la lista; `PATCH` por id |
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicketStatus` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
@@ -63,15 +64,17 @@ El gateway responde 404 a cualquier otra operación. La lista vive en `applicati
 | `/clientes/[id]?tab=interacciones` | `InteractionPanel` | `InteractionForm`, `InteractionItem` |
 | `/clientes/[id]?tab=citas` | `AppointmentPanel` | `AppointmentForm`, `AppointmentRow` |
 | `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketForm`, `TicketRow` |
+| `/clientes/[id]?tab=contactos` | `ContactPanel` | Filtros en la URL, `ContactForm`, `ContactRow` |
 | `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | Cambio de estado y `TicketComments` |
 
-Los tres paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores.
+Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets.
 
 ### Reglas que refleja la interfaz
 
 FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazaría.
 
-- **Cliente archivado (`INACTIVE`):** no permite crear interacciones, citas ni tickets. Sí permite comentar tickets.
+- **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos y comentar tickets.
+- **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
 - **Cita:** debe terminar después de empezar y tener responsable.
 - **Comentario:** siempre se envía como interno.
 - **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:
@@ -98,6 +101,8 @@ stateDiagram-v2
 ### Archivos de apoyo
 
 - `presentation/labels.ts`: textos en español de estados, canales y prioridades, y formato de fechas.
+- `application/changed-fields.ts`: envía solo lo modificado al editar.
+- `application/load-all-pages.ts`: reúne todas las páginas para un selector.
 - `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO.
 
 ## Piezas compartidas

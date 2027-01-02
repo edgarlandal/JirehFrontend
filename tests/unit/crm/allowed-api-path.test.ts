@@ -9,6 +9,10 @@ afterEach(() => vi.unstubAllGlobals());
 test.each([
   ["/customers", ["GET", "POST"]],
   [`/customers/${id}`, ["GET", "PATCH"]],
+  ["/contacts", ["GET", "POST"]],
+  [`/contacts/${id}`, ["PATCH"]],
+  [`/contacts/${id}/deactivate`, ["POST"]],
+  ["/contacts/deactivate", []],
   ["/interactions", ["GET", "POST"]],
   [`/interactions/${id}`, []],
   ["/appointments", ["GET", "POST"]],
@@ -28,7 +32,8 @@ test.each([
 
 test.each([
   ["/auth/register", "POST"],
-  ["/contacts", "GET"],
+  [`/contacts/${id}/activate`, "POST"],
+  [`/contacts/${id}/deactivate/${id}`, "POST"],
   [`/customers/${id}/archive`, "POST"],
   [`/customers/${id}/unknown`, "GET"],
   [`/customers/${id}/${id}`, "GET"],
@@ -54,6 +59,10 @@ test("gateway allows every operation the screens use", async () => {
     getCustomer: [id],
     createCustomer: [{} as never],
     updateCustomer: [{ id } as never, { name: "Cliente" } as never],
+    listContacts: [`customer_id=${id}`],
+    createContact: [{} as never],
+    updateContact: [{ id } as never, { firstname: "Ana" }],
+    deactivateContact: [id],
     listInteractions: [id, 0],
     createInteraction: [{} as never],
     listAppointments: [id, 0],

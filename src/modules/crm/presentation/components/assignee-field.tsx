@@ -6,6 +6,7 @@ import { useResource } from "@/hooks/use-resource";
 import { Field } from "@/components/ui/field";
 import { Select } from "@/components/ui/input";
 import { Notice } from "@/components/ui/feedback";
+import { loadAllPages } from "../../application/load-all-pages";
 import type { AssignableUser } from "../../domain/entities/user";
 import { useCrm } from "../hooks/use-crm";
 import { memberName } from "../labels";
@@ -25,17 +26,10 @@ export function AssigneeField({
   const user = useSession();
   const canAssign = !customer || user.role === "admin";
   const load = useCallback(
-    async (signal: AbortSignal) => {
-      const users: AssignableUser[] = [];
-      if (!canAssign) return users;
-      let offset = 0;
-      while (true) {
-        const page = await crm.listAssignableUsers(offset, signal);
-        users.push(...page.items);
-        offset += page.limit;
-        if (offset >= page.total) return users;
-      }
-    },
+    async (signal: AbortSignal): Promise<AssignableUser[]> =>
+      canAssign
+        ? loadAllPages((offset) => crm.listAssignableUsers(offset, signal))
+        : [],
     [crm, canAssign],
   );
   const { data, loading, error, reload } = useResource(load);

@@ -1,4 +1,5 @@
 import type { CustomerRepository } from "../../domain/repositories/customer.repository";
+import type { ContactRepository } from "../../domain/repositories/contact.repository";
 import type { InteractionRepository } from "../../domain/repositories/interaction.repository";
 import type { AppointmentRepository } from "../../domain/repositories/appointment.repository";
 import type { TicketRepository } from "../../domain/repositories/ticket.repository";
@@ -6,23 +7,28 @@ import type { TicketCommentRepository } from "../../domain/repositories/ticket-c
 import type { UserRepository } from "../../domain/repositories/user.repository";
 import { buildAddTicketComment } from "./add-ticket-comment.use-case";
 import { buildCreateAppointment } from "./create-appointment.use-case";
+import { buildCreateContact } from "./create-contact.use-case";
 import { buildCreateCustomer } from "./create-customer.use-case";
 import { buildCreateInteraction } from "./create-interaction.use-case";
 import { buildCreateTicket } from "./create-ticket.use-case";
+import { buildDeactivateContact } from "./deactivate-contact.use-case";
 import { buildGetCustomer } from "./get-customer.use-case";
 import { buildGetTicket } from "./get-ticket.use-case";
 import { buildListAssignableUsers } from "./list-assignable-users.use-case";
 import { buildListAppointments } from "./list-appointments.use-case";
+import { buildListContacts } from "./list-contacts.use-case";
 import { buildListCustomers } from "./list-customers.use-case";
 import { buildListInteractions } from "./list-interactions.use-case";
 import { buildListTicketComments } from "./list-ticket-comments.use-case";
 import { buildListTickets } from "./list-tickets.use-case";
 import { buildUpdateAppointmentStatus } from "./update-appointment-status.use-case";
+import { buildUpdateContact } from "./update-contact.use-case";
 import { buildUpdateCustomer } from "./update-customer.use-case";
 import { buildUpdateTicketStatus } from "./update-ticket-status.use-case";
 
 export interface CrmRepositories {
   customers: CustomerRepository;
+  contacts: ContactRepository;
   interactions: InteractionRepository;
   appointments: AppointmentRepository;
   tickets: TicketRepository;
@@ -36,6 +42,10 @@ export function createCrmUseCases(repositories: CrmRepositories) {
     getCustomer: buildGetCustomer(repositories.customers),
     createCustomer: buildCreateCustomer(repositories.customers),
     updateCustomer: buildUpdateCustomer(repositories.customers),
+    listContacts: buildListContacts(repositories.contacts),
+    createContact: buildCreateContact(repositories.contacts),
+    updateContact: buildUpdateContact(repositories.contacts),
+    deactivateContact: buildDeactivateContact(repositories.contacts),
     listInteractions: buildListInteractions(repositories.interactions),
     createInteraction: buildCreateInteraction(repositories.interactions),
     listAppointments: buildListAppointments(repositories.appointments),

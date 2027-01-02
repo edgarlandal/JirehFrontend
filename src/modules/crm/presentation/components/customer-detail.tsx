@@ -12,6 +12,7 @@ import { useResource } from "@/hooks/use-resource";
 import { cn } from "@/lib/utils";
 import { useCrm } from "../hooks/use-crm";
 import { customerStatuses, customerTypes } from "../labels";
+import { ContactPanel } from "./contact-panel";
 import { CustomerForm } from "./customer-form";
 import { InteractionPanel } from "./interaction-panel";
 import { AppointmentPanel } from "./appointment-panel";
@@ -21,6 +22,7 @@ const tabs = {
   interacciones: "Interacciones",
   citas: "Citas",
   tickets: "Tickets",
+  contactos: "Contactos",
 };
 
 export function CustomerDetail({ id }: { id: string }) {
@@ -156,6 +158,12 @@ export function CustomerDetail({ id }: { id: string }) {
                   )}
                   {tab === "citas" && (
                     <AppointmentPanel
+                      customer={customer}
+                      onReloadCustomer={reload}
+                    />
+                  )}
+                  {tab === "contactos" && (
+                    <ContactPanel
                       customer={customer}
                       onReloadCustomer={reload}
                     />
