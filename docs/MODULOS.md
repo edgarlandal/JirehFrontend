@@ -94,7 +94,7 @@ FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazar�
 - **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos, interacciones, citas y tickets, y comentar tickets. Se archiva y se reactiva desde su ficha, no en el formulario.
 - **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
 - **Servicio:** lo gestiona solo un administrador. Desactivado, no se ofrece en tickets nuevos.
-- **Cita:** debe terminar después de empezar y tener responsable. El enlace de la reunión solo se abre si es `http` o `https`. La agenda las ordena por inicio; la lista del cliente aún sigue el orden de alta.
+- **Cita:** debe terminar después de empezar y tener responsable. El enlace de la reunión solo se abre si es `http` o `https`. La agenda las ordena por inicio ascendente; la ficha del cliente, descendente, para que las próximas salgan en la primera página.
 - **Comentario:** nace como «Solo para el equipo» (`is_internal`), que se puede desmarcar al escribirlo. No se edita: la API aún permite cambiar los ajenos.
 - **Alcance de la agenda y la bandeja:** depende del responsable del cliente. Quien no es administrador no ve una cita ni un ticket asignado a su cuenta si el cliente es de otra persona; las pantallas lo avisan.
 - **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:

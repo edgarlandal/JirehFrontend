@@ -1,8 +1,8 @@
 # Plan de trabajo: aprovechar toda la API
 
-Nació el 1 de enero de 2027 al comparar el front (`f4b2f8f`) con `../JirehCRMApi` (`84f35d1`). **Actualizado el 2 de enero de 2027**, con el front en `feat/weekly-agenda` (`7fa20eb`) y la API en su `main` (`814c25e`).
+Nació el 1 de enero de 2027 al comparar el front (`f4b2f8f`) con `../JirehCRMApi` (`84f35d1`). **Actualizado el 2 de enero de 2027**, con el front en su `main` (`8583260`) más la tarea 6.2 y la API en su `main` (`814c25e`).
 
-De las 33 tareas, 29 están hechas. Faltan 6.2 y 7.3, que ya pueden empezar y se detallan en [PLAN_AGENDA_Y_COMENTARIOS.md](PLAN_AGENDA_Y_COMENTARIOS.md), y 8.3 y 8.4, bloqueadas por la API. La descripción de cada tarea se conserva como se planificó.
+De las 33 tareas, 30 están hechas. Faltan 7.3, que ya puede empezar y se detalla en [PLAN_AGENDA_Y_COMENTARIOS.md](PLAN_AGENDA_Y_COMENTARIOS.md), y 8.3 y 8.4, bloqueadas por la API. La descripción de cada tarea se conserva como se planificó.
 
 **Decisiones tomadas**
 
@@ -22,13 +22,13 @@ De las 33 tareas, 29 están hechas. Faltan 6.2 y 7.3, que ya pueden empezar y se
 | 3 | `feat/contacts` | Contactos | 3 | — | Hecha |
 | 4 | `feat/service-catalog` | Catálogo de servicios | 3 | — | Hecha |
 | 5 | `feat/customers-and-interactions` | Conflictos, archivado, filtros y edición de interacciones | 5 | A3, disponible | Hecha |
-| 6 | `feat/appointments` | Edición, enlace, contacto y filtros de citas | 2 | A4, disponible | Falta 6.2 |
+| 6 | `feat/appointments` | Edición, enlace, contacto y filtros de citas | 2 | A4, disponible | Hecha |
 | 7 | `feat/tickets-and-comments` | Edición y filtros de tickets; comentarios | 3 | A2, disponible | Falta 7.3 |
 | 8 | `feat/profile-and-passwords` | Perfil, baja de cuenta y contraseñas | 4 | A5 en 8.3 y A6 en 8.4, **pendientes** | Bloqueadas 8.3 y 8.4 |
 | 9 | `feat/user-administration` | Administración de usuarios | 3 | — | Hecha |
-| 10 | `feat/general-views` y `feat/weekly-agenda` | Bandeja de tickets y agenda | 2 | A4, disponible | Hecha, sin integrar en `main` |
+| 10 | `feat/general-views` y `feat/weekly-agenda` | Bandeja de tickets y agenda | 2 | A4, disponible | Hecha |
 
-Las tareas 6.2 y 7.3 irán juntas en `feat/appointments-and-comments`.
+Las tareas 6.2 y 7.3 van juntas en `feat/appointments-and-comments`.
 
 ## Hallazgos confirmados
 
@@ -52,7 +52,7 @@ La evidencia describe el código de partida (`f4b2f8f`), no el actual. Rutas rel
 | 9 | Un administrador no puede editar un cliente cuyo responsable esté inactivo sin cambiar también el responsable. El formulario siempre envía `assigned_to_id`, y la API exige que esté activo cada vez que lo recibe (422) | `crm/presentation/components/customer-form.tsx:44-46`; `API:app/shared/crm/application/use_cases/crm_relations.py:43-44` y `:103-104` | 1.4 | Resuelto |
 | 10 | Una cuenta desactivada con sesión abierta recibe 400 en el CRM y ve «Revisa los datos». `/api/auth/session` sí lo convierte en 401 | `auth/infrastructure/auth-http-handlers.ts:103`; `crm/infrastructure/crm-gateway.ts:21`; `API:app/modules/auth/presentation/http/dependencies.py` | 1.1 | Resuelto |
 | 11 | Dos ediciones simultáneas se pisan sin aviso. Hoy un 409 solo indica un cliente archivado, una transición no permitida o un conflicto de integridad, nunca que otra persona editó el registro | Ningún `PATCH` de la API recibe una versión | 5.1 | Resuelto |
-| 12 | Los listados se ordenan por `created_at` descendente. Las citas no aparecen por fecha de inicio | `API:app/shared/crm/infrastructure/persistence/repositories/crm_repository.py` (`order_by`) | 6.2 y 10.2 | Resuelto en la agenda; falta 6.2 |
+| 12 | Los listados se ordenan por `created_at` descendente. Las citas no aparecen por fecha de inicio | `API:app/shared/crm/infrastructure/persistence/repositories/crm_repository.py` (`order_by`) | 6.2 y 10.2 | Resuelto en las citas; los demás listados siguen el orden de alta |
 | 13 | El alcance depende del responsable del **cliente**. Un `USER` asignado a una cita o un ticket de un cliente ajeno no los ve | `API:docs/CRM.md`, «Autorización y validaciones» | 10.1 y 10.2 | Vigente; las pantallas lo avisan |
 | 14 | El alta de usuarios siempre crea un `USER`, también desde `/admin` | `API:app/modules/users/application/use_cases/create_user.py` | 9.2 | Vigente; el rol se cambia después |
 | 15 | La búsqueda de tickets solo mira el asunto; la de contactos, nombre, apellido y correo por separado: «Ana López» no encuentra a Ana López | `search_fields` en los repositorios de la API | 3.2 y 7.2 | Vigente; el campo explica dónde busca |
@@ -110,7 +110,7 @@ Las 47 operaciones de `openapi.json`, bajo `/api/v1`. Los casos de uso y pantall
 | `POST /interactions` | Completo | 3.3 |
 | `GET /interactions/{id}` | No aplica: la lista ya trae todos los campos | — |
 | `PATCH /interactions/{id}` | Completo | 5.4 |
-| `GET /appointments` | Parcial: la ficha del cliente no ordena por inicio | 6.2 |
+| `GET /appointments` | Completo | 2.1, 6.2 y 10.2 |
 | `POST /appointments` | Completo | 3.3 y 6.1 |
 | `GET /appointments/{id}` | No aplica: la lista ya trae todos los campos | — |
 | `PATCH /appointments/{id}` | Completo | 6.1 |
@@ -420,7 +420,7 @@ El catálogo vive en el módulo `crm`, porque los tickets lo referencian.
 
 ### 6.2 Filtrar y ordenar las citas del cliente
 
-- **Estado:** Filtros hechos; **falta el orden**. A4 ya está disponible.
+- **Estado:** hecha, con inicio descendente para que las próximas citas salgan primero.
 - **Objetivo:** filtros por estado, responsable, contacto y fechas, ordenadas por inicio. **Requiere A4.**
 - **Archivos:** `appointment-panel.tsx`, `list-appointments.use-case.ts`, adaptador.
 - **Gateway y permisos:** sin cambios.

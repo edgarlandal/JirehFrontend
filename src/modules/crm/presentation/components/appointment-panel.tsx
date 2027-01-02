@@ -42,7 +42,11 @@ export function AppointmentPanel({
   const load = useCallback(
     async (signal: AbortSignal) => {
       if (invertedRange) throw new Error(invertedRangeMessage);
-      return crm.listAppointments(`customer_id=${customer.id}&${query}`, signal);
+      // Latest start first: the next appointments must not end up on the last page.
+      return crm.listAppointments(
+        `customer_id=${customer.id}&order_by=starts_at&order=desc&${query}`,
+        signal,
+      );
     },
     [crm, customer.id, query, invertedRange],
   );
