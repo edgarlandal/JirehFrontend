@@ -1,0 +1,121 @@
+# Módulos del frontend
+
+Qué contiene cada módulo y dónde buscarlo. Las reglas entre capas están en [ARQUITECTURA.md](ARQUITECTURA.md) y los recorridos en [FLUJO.md](FLUJO.md).
+
+```mermaid
+flowchart TD
+  app["src/app"] --> auth["modules/auth"]
+  app --> crm["modules/crm"]
+  app --> shell["components/app-shell"]
+  shell --> auth
+  crm -->|"useSession, por client.ts"| auth
+  auth --> comun["components/ui · hooks · lib"]
+  crm --> comun
+```
+
+`auth` no depende de `crm`.
+
+## `auth`
+
+Sesión, acceso y registro.
+
+| Caso de uso | Endpoint de Next.js | FastAPI |
+| --- | --- | --- |
+| `signIn` | `POST /api/auth/login` | `POST /auth/login` |
+| `register` | `POST /api/auth/register` | `POST /auth/register` |
+| `signOut` | `POST /api/auth/logout` | `POST /auth/logout` |
+| `getCurrentUser` | `GET /api/auth/session` | `GET /users/me` |
+| `hasActiveSession` | `GET /api/auth/session` | `GET /users/me` |
+
+`POST /api/auth/refresh` no tiene caso de uso: lo llama `src/lib/api/client.ts` al renovar la sesión. `getCurrentUser` renueva una sesión caducada; `hasActiveSession` solo responde sí o no.
+
+| Pieza | Responsabilidad |
+| --- | --- |
+| `domain/registration.ts` | Validación del registro, compartida por navegador y servidor |
+| `domain/redirect.ts` | `safeReturnPath`: destinos permitidos tras el login |
+| `infrastructure/auth-http-handlers.ts` | Manejadores de `/api/auth/*`; leen y escriben las cookies |
+| `LoginForm`, `RegisterForm`, `AuthLayout` | Pantallas de acceso |
+| `SessionProvider`, `useSession` | Usuario actual para todo el panel |
+| `useGuestRedirect` | Saca del login a quien ya tiene sesión |
+
+## `crm`
+
+Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
+
+| Recurso | Casos de uso | Operaciones del gateway |
+| --- | --- | --- |
+| `customers` | `listCustomers`, `getCustomer`, `createCustomer`, `updateCustomer` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
+| `interactions` | `listInteractions`, `createInteraction` | `GET` y `POST` en la lista |
+| `appointments` | `listAppointments`, `createAppointment`, `updateAppointmentStatus` | `GET` y `POST` en la lista; `PATCH` por id |
+| `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicketStatus` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
+| `ticket-comments` | `listTicketComments`, `addTicketComment` | `GET` y `POST` en la lista |
+| `admin` | `listUsers` (solo administradores) | `GET` en la lista |
+
+El gateway responde 404 a cualquier otra operación. La lista vive en `application/allowed-api-path.ts`.
+
+### Pantallas
+
+| Ruta | Componente | Contiene |
+| --- | --- | --- |
+| `/clientes` | `CustomerList` | Filtros, `CustomerTable` y paginación |
+| `/clientes/nuevo` | `CustomerForm` | Alta |
+| `/clientes/[id]` | `CustomerDetail` | Datos, `CustomerForm` para editar y una pestaña por panel |
+| `/clientes/[id]?tab=interacciones` | `InteractionPanel` | `InteractionForm`, `InteractionItem` |
+| `/clientes/[id]?tab=citas` | `AppointmentPanel` | `AppointmentForm`, `AppointmentRow` |
+| `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketForm`, `TicketRow` |
+| `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | Cambio de estado y `TicketComments` |
+
+Los tres paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` carga el equipo si el usuario es administrador; los demás solo pueden elegirse a sí mismos.
+
+### Reglas que refleja la interfaz
+
+FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazaría.
+
+- **Cliente archivado (`INACTIVE`):** no permite crear interacciones, citas ni tickets. Sí permite comentar tickets.
+- **Cita:** debe terminar después de empezar y tener responsable.
+- **Comentario:** siempre se envía como interno.
+- **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:
+
+```mermaid
+stateDiagram-v2
+  state "Abierto" as OPEN
+  state "En progreso" as IN_PROGRESS
+  state "En espera del cliente" as WAITING_CUSTOMER
+  state "Resuelto" as RESOLVED
+  state "Cerrado" as CLOSED
+  OPEN --> IN_PROGRESS
+  OPEN --> WAITING_CUSTOMER
+  OPEN --> RESOLVED
+  IN_PROGRESS --> WAITING_CUSTOMER
+  IN_PROGRESS --> RESOLVED
+  WAITING_CUSTOMER --> IN_PROGRESS
+  WAITING_CUSTOMER --> RESOLVED
+  RESOLVED --> CLOSED
+  RESOLVED --> OPEN
+  CLOSED --> OPEN
+```
+
+### Archivos de apoyo
+
+- `presentation/labels.ts`: textos en español de estados, canales y prioridades, y formato de fechas.
+- `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO.
+
+## Piezas compartidas
+
+| Ubicación | Contenido |
+| --- | --- |
+| `src/lib/api/client.ts` | `request` (renueva la sesión), `publicRequest` (no la renueva), `withSessionLock`, `ApiError` |
+| `src/lib/api/backend.ts` | Solo servidor: `backendFetch`, `isSameOrigin` y respuestas comunes |
+| `src/lib/auth/cookies.ts` | Solo servidor: guardar y borrar los tokens |
+| `src/hooks/` | `useResource` para cargar y `useMutation` para guardar |
+| `src/components/app-shell.tsx` | Menú, usuario actual y cierre de sesión |
+| `src/components/ui/` | Componentes visuales; su estilo está en [DESIGN.md](../DESIGN.md) |
+
+## Pruebas
+
+| Área | Archivos |
+| --- | --- |
+| `auth` | `tests/unit/auth/` |
+| `crm` | `tests/unit/crm/` |
+| Transporte y renovación | `tests/unit/lib/client.test.ts` |
+| Endpoints, cookies y gateway | `tests/integration/gateway.test.mjs` |

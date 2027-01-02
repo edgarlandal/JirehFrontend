@@ -43,7 +43,7 @@ export function InteractionForm({
       <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Canal">
+          <Field label="Canal" invalid={failure.fields.includes("channel")}>
             <Select name="channel" autoFocus defaultValue="CALL">
               {Object.entries(channels).map(([key, label]) => (
                 <option value={key} key={key}>
@@ -52,7 +52,10 @@ export function InteractionForm({
               ))}
             </Select>
           </Field>
-          <Field label="Fecha y hora">
+          <Field
+            label="Fecha y hora"
+            invalid={failure.fields.includes("occurred_at")}
+          >
             <Input
               type="datetime-local"
               name="occurred_at"
@@ -61,7 +64,7 @@ export function InteractionForm({
             />
           </Field>
         </div>
-        <Field label="Resumen">
+        <Field label="Resumen" invalid={failure.fields.includes("summary")}>
           <Textarea
             name="summary"
             required

@@ -1,10 +1,22 @@
 import "server-only";
+import { isIP } from "node:net";
 
-export async function backendFetch(path: string, init: RequestInit = {}) {
+/** The visitor's address for the API rate limit. Only the header our own proxy overwrites is trusted. */
+function clientAddress(incoming: Request) {
+  const header = process.env.TRUSTED_IP_HEADER;
+  const address = header ? incoming.headers.get(header) : null;
+  return address && isIP(address) ? address : null;
+}
+
+export async function backendFetch(incoming: Request, path: string, init: RequestInit = {}) {
   const baseUrl = process.env.API_BASE_URL ?? "http://127.0.0.1:8000/api/v1";
+  const headers = new Headers(init.headers);
+  const address = clientAddress(incoming);
+  if (address) headers.set("X-Forwarded-For", address);
 
   return fetch(`${baseUrl.replace(/\/$/, "")}${path}`, {
     ...init,
+    headers,
     cache: "no-store",
     signal: AbortSignal.timeout(15_000),
   });

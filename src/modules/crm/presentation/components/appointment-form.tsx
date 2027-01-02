@@ -49,7 +49,7 @@ export function AppointmentForm({
       <h3 className="font-medium">Nueva cita</h3>
       <SaveError {...failure} onReload={onReload} />
       <fieldset disabled={pending} className="space-y-5">
-        <Field label="Título">
+        <Field label="Título" invalid={failure.fields.includes("title")}>
           <Input
             name="title"
             autoFocus
@@ -59,18 +59,27 @@ export function AppointmentForm({
           />
         </Field>
         <div className="grid gap-5 sm:grid-cols-2">
-          <Field label="Inicio">
+          <Field label="Inicio" invalid={failure.fields.includes("starts_at")}>
             <Input name="starts_at" type="datetime-local" required />
           </Field>
-          <Field label="Término">
+          <Field label="Término" invalid={failure.fields.includes("ends_at")}>
             <Input name="ends_at" type="datetime-local" required />
           </Field>
         </div>
-        <AssigneeField required />
-        <Field label="Lugar (opcional)">
+        <AssigneeField
+          required
+          invalid={failure.fields.includes("assigned_to_id")}
+        />
+        <Field
+          label="Lugar (opcional)"
+          invalid={failure.fields.includes("location")}
+        >
           <Input name="location" maxLength={500} />
         </Field>
-        <Field label="Descripción (opcional)">
+        <Field
+          label="Descripción (opcional)"
+          invalid={failure.fields.includes("description")}
+        >
           <Textarea name="description" maxLength={20000} />
         </Field>
         <p className="text-xs text-muted-foreground">

@@ -35,7 +35,9 @@ Pregunta y espera una respuesta afirmativa antes de:
 - Colores, tipografía, espaciado o aspecto de un componente: [DESIGN.md](DESIGN.md).
 - Instalación, comandos y comportamiento de la sesión: [README.md](README.md).
 - Usuarios, alcance y principios del producto: [PRODUCT.md](PRODUCT.md).
-- Capas, límites y cómo añadir un módulo: [ARCHITECTURE.md](ARCHITECTURE.md).
+- Capas, límites y cómo añadir un módulo: [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
+- Recorrido de la sesión, las cargas y los guardados: [docs/FLUJO.md](docs/FLUJO.md).
+- Contenido de cada módulo, casos de uso y pantallas: [docs/MODULOS.md](docs/MODULOS.md).
 - Reglas de negocio, permisos, filtros o estados de tickets: `../JirehCRMApi/docs/CRM.md`.
 - Campos, tipos y códigos de respuesta: `../JirehCRMApi/docs/openapi.json`.
 

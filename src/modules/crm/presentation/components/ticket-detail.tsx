@@ -90,7 +90,10 @@ export function TicketDetail({
                 }}
                 className="flex flex-wrap items-end gap-3 border-t pt-5"
               >
-                <Field label="Cambiar estado">
+                <Field
+                  label="Cambiar estado"
+                  invalid={failure.fields.includes("status")}
+                >
                   <Select
                     key={ticket.status}
                     name="status"

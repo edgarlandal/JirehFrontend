@@ -4,30 +4,22 @@ export class ApiError extends Error {
   constructor(
     message: string,
     public readonly status: number,
+    /** API names of the fields the user has to correct. */
+    public readonly fields: string[] = [],
   ) {
     super(message);
     this.name = "ApiError";
   }
 }
 
-const statusMessages: Record<number, string> = {
-  400: "Revisa los datos e intenta nuevamente.",
-  401: "Tu sesión terminó. Vuelve a ingresar.",
-  403: "No tienes permiso para realizar esta acción.",
-  404: "No encontramos el registro o ya no tienes acceso a él.",
-  409: "El registro cambió o la operación no está permitida en su estado actual.",
-  422: "Revisa los campos, las fechas y el responsable seleccionado.",
-  429: "Demasiadas solicitudes. Espera un momento y vuelve a intentar.",
-};
-
 async function readResponse<T>(response: Response): Promise<T> {
   const data = await response.json().catch(() => null);
   if (!response.ok) {
     throw new ApiError(
       data?.message ??
-        statusMessages[response.status] ??
         "No pudimos completar la solicitud. Intenta nuevamente.",
       response.status,
+      data?.fields,
     );
   }
   return data as T;
