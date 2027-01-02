@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { dateValue, dayRange, editedDate, optionValue, requiredText } from "@/modules/crm/presentation/form-values";
+import { dateValue, dayRange, editedDate, optionValue, requiredText, weekOf } from "@/modules/crm/presentation/form-values";
 
 afterEach(() => vi.unstubAllEnvs());
 
@@ -55,4 +55,22 @@ test("a day range covers whole local days", () => {
 
 test.each(["", "2027-02-31", "2027-13-01", "0050-01-01", "hoy"])("a day range ignores the invalid day %j", (day) => {
   expect(dayRange(day, day)).toEqual({ from: undefined, until: undefined });
+});
+
+test.each([
+  ["a Monday, across the new year", "2026-12-28", ["2026-12-21", "2026-12-28", "2027-01-03", "2027-01-04"]],
+  ["the Sunday of that week", "2027-01-03", ["2026-12-21", "2026-12-28", "2027-01-03", "2027-01-04"]],
+  ["the day clocks go forward", "2027-03-14", ["2027-03-01", "2027-03-08", "2027-03-14", "2027-03-15"]],
+  ["the day clocks go back", "2026-11-01", ["2026-10-19", "2026-10-26", "2026-11-01", "2026-11-02"]],
+])("a week runs from Monday to Sunday for %s", (_, day, [previous, from, until, next]) => {
+  vi.stubEnv("TZ", "America/Tijuana");
+  expect(weekOf(day)).toEqual({ previous, from, until, next });
+});
+
+test.each(["", "2027-02-31", "hoy"])("the invalid day %j opens the current local week", (day) => {
+  vi.stubEnv("TZ", "America/Tijuana");
+  // Already Monday in UTC, still Sunday here.
+  vi.useFakeTimers({ now: new Date("2027-01-04T05:00:00Z") });
+  expect(weekOf(day).from).toBe("2026-12-28");
+  vi.useRealTimers();
 });

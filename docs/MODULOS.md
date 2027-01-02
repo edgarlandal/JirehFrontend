@@ -75,9 +75,15 @@ El gateway responde 404 a cualquier otra operación. La lista vive en `applicati
 | `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketFilters`, `TicketForm`, `TicketRow` |
 | `/clientes/[id]?tab=contactos` | `ContactPanel` | Filtros en la URL, `ContactForm`, `ContactRow` |
 | `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | `TicketForm`, `TicketStatusForm` y `TicketComments` |
+| `/agenda` | `Agenda` | Citas de una semana de todos los clientes accesibles, agrupadas por día con `AgendaItem`; solo lectura |
+| `/tickets` | `TicketInbox` | Tickets de todos los clientes accesibles, con `TicketFilters` y «Asignados a mí» |
 | `/servicios` | `ServiceList` | `ServiceForm`, `ServiceRow` |
 
 Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `AssigneeFilter`, `ContactFilter` y `ServiceFilter` son las versiones para filtrar. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets, y `ServiceField`, los servicios activos en tickets; ambos usan `RecordField`. Contactos y servicios comparten además `ActiveFilter` y `ActiveActions`.
+
+`TicketPanel` y `TicketInbox` comparten `TicketResults`. En la bandeja, cada fila muestra el cliente y no se filtra por contacto, que depende de uno.
+
+`Agenda` guarda en la URL el lunes de la semana (`from`) y los filtros. Pide las citas por inicio, de 100 en 100; una que empezó antes del lunes no aparece.
 
 Los listados con filtros usan `useListFilters`, que los lee de la URL e ignora los inválidos, y `FilterForm`. `useSavedFocus` conserva el foco si un registro guardado deja de cumplir el filtro.
 
@@ -88,8 +94,9 @@ FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazar�
 - **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos, interacciones, citas y tickets, y comentar tickets. Se archiva y se reactiva desde su ficha, no en el formulario.
 - **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
 - **Servicio:** lo gestiona solo un administrador. Desactivado, no se ofrece en tickets nuevos.
-- **Cita:** debe terminar después de empezar y tener responsable. El enlace de la reunión solo se abre si es `http` o `https`. La lista sigue el orden de alta: la API aún no ordena por inicio.
+- **Cita:** debe terminar después de empezar y tener responsable. El enlace de la reunión solo se abre si es `http` o `https`. La agenda las ordena por inicio; la lista del cliente aún sigue el orden de alta.
 - **Comentario:** nace como «Solo para el equipo» (`is_internal`), que se puede desmarcar al escribirlo. No se edita: la API aún permite cambiar los ajenos.
+- **Alcance de la agenda y la bandeja:** depende del responsable del cliente. Quien no es administrador no ve una cita ni un ticket asignado a su cuenta si el cliente es de otra persona; las pantallas lo avisan.
 - **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:
 
 ```mermaid
@@ -116,7 +123,7 @@ stateDiagram-v2
 - `presentation/labels.ts`: textos en español de estados, canales y prioridades.
 - `application/changed-fields.ts`: envía solo lo modificado al editar.
 - `application/load-all-pages.ts`: reúne todas las páginas para un selector.
-- `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO. `dayRange` convierte días locales completos en instantes y `editedDate` conserva una fecha que no se tocó.
+- `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO. `dayRange` convierte días locales completos en instantes, `weekOf` da los límites de una semana y `editedDate` conserva una fecha que no se tocó.
 
 ## `users`
 

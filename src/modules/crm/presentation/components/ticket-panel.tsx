@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import { EmptyState, Loading, Notice } from "@/components/ui/feedback";
-import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
 import type { Customer } from "../../domain/entities/customer";
 import { useCrm } from "../hooks/use-crm";
@@ -11,7 +9,7 @@ import { priorities, ticketStatuses } from "../labels";
 import { CreatePanel } from "@/components/ui/create-panel";
 import { TicketFilters } from "./ticket-filters";
 import { TicketForm } from "./ticket-form";
-import { TicketRow } from "./ticket-row";
+import { TicketResults } from "./ticket-results";
 
 export function TicketPanel({
   customer,
@@ -21,18 +19,19 @@ export function TicketPanel({
   onReloadCustomer: () => void;
 }) {
   const crm = useCrm();
-  const { values, offset, filtered, query, show } = useListFilters({
+  const filters = useListFilters({
     search: true,
     options: { status: ticketStatuses, priority: priorities },
     ids: ["assigned_to_id", "contact_id", "service_id"],
     tab: "tickets",
   });
+  const { values, query, show } = filters;
   const load = useCallback(
     (signal: AbortSignal) =>
       crm.listTickets(`customer_id=${customer.id}&${query}`, signal),
     [crm, customer.id, query],
   );
-  const { data, error, loading, reload } = useResource(load);
+  const resource = useResource(load);
   const results = useRef<HTMLDivElement>(null);
   return (
     <CreatePanel
@@ -43,7 +42,7 @@ export function TicketPanel({
       canCreate={customer.status !== "INACTIVE"}
       onSaved={() => {
         show({});
-        reload();
+        resource.reload();
       }}
       onReload={onReloadCustomer}
       form={(props) => <TicketForm customerId={customer.id} {...props} />}
@@ -56,49 +55,12 @@ export function TicketPanel({
           show(next);
         }}
       />
-      <div
+      <TicketResults
         ref={results}
-        tabIndex={-1}
-        role="group"
-        aria-label="Lista de tickets"
-        className="outline-none"
-      >
-        {loading ? (
-          <Loading />
-        ) : error ? (
-          <Notice onRetry={reload}>{error}</Notice>
-        ) : (
-          data && (
-            <>
-              {!data.items.length ? (
-                <EmptyState
-                  title={
-                    filtered
-                      ? "No hay coincidencias"
-                      : "No hay tickets registrados"
-                  }
-                  description={
-                    filtered
-                      ? "Prueba con otro asunto o cambia los filtros."
-                      : "Crea un ticket para dar seguimiento a una solicitud y conservar los comentarios del equipo."
-                  }
-                />
-              ) : (
-                <ul className="divide-y border-t">
-                  {data.items.map((ticket) => (
-                    <TicketRow key={ticket.id} ticket={ticket} />
-                  ))}
-                </ul>
-              )}
-              <Pagination
-                total={data.total}
-                offset={offset}
-                onChange={(next) => show(values, next)}
-              />
-            </>
-          )
-        )}
-      </div>
+        resource={resource}
+        filters={filters}
+        emptyDescription="Crea un ticket para dar seguimiento a una solicitud y conservar los comentarios del equipo."
+      />
     </CreatePanel>
   );
 }

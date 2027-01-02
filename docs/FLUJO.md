@@ -35,7 +35,7 @@ sequenceDiagram
 
 - **Registro:** `/registro` valida con `parseRegistration` en el navegador y otra vez en el servidor. Después lleva a `/login?registered=1`; no inicia la sesión.
 - **Visitante con sesión activa:** `useGuestRedirect` lo saca de `/login` y `/registro`.
-- **Destino:** `safeReturnPath` solo acepta `/perfil` y las rutas conocidas de `/clientes`, `/servicios` y `/usuarios`. Cualquier otra se sustituye por `/clientes`. Una pantalla nueva debe añadirse ahí.
+- **Destino:** `safeReturnPath` solo acepta `/perfil` y las rutas conocidas de `/clientes`, `/agenda`, `/tickets`, `/servicios` y `/usuarios`. Cualquier otra se sustituye por `/clientes`. Una pantalla nueva debe añadirse ahí.
 
 ## Cargar datos
 
