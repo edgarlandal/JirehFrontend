@@ -11,7 +11,7 @@ const input: CustomerInput = {
   notes: "Nota",
   assigned_to_id: "inactive-user",
 };
-const customer = { ...input, id: "customer-1" } as Customer;
+const customer = { ...input, id: "customer-1", updated_at: "2026-12-01T10:00:00.123456Z" } as Customer;
 
 test.each<[string, Partial<CustomerInput>]>([
   ["an edited field, without the unchanged assignee", { notes: "Otra nota" }],
@@ -20,7 +20,11 @@ test.each<[string, Partial<CustomerInput>]>([
 ])("sends only %s", async (_case, changes) => {
   const update = vi.fn();
   await buildUpdateCustomer({ update } as unknown as CustomerRepository)(customer, { ...input, ...changes });
-  expect(update).toHaveBeenCalledExactlyOnceWith("customer-1", changes);
+  expect(update).toHaveBeenCalledExactlyOnceWith("customer-1", {
+    ...changes,
+    // Exactly as received, microseconds included.
+    expected_updated_at: "2026-12-01T10:00:00.123456Z",
+  });
 });
 
 test("does not call the API without changes", async () => {

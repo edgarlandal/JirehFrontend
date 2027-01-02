@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SaveError } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
@@ -12,13 +13,15 @@ import type { CreateFormProps } from "./create-panel";
 
 export function ContactForm({
   customerId,
-  contact,
+  contact: current,
   onSaved,
   onCancel,
   onReload,
 }: CreateFormProps & { customerId: string; contact?: Contact }) {
   const crm = useCrm();
   const { run, pending, ...failure } = useMutation();
+  // A reload behind the form must not hide that someone else changed the record.
+  const [contact] = useState(current);
   const title = contact ? "Editar contacto" : "Nuevo contacto";
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
