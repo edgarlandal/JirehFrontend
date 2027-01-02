@@ -20,7 +20,7 @@ export function useListFilters({
   options?: Record<string, Record<string, string>>;
   /** API parameters that carry the id of a record. */
   ids?: string[];
-  /** Date the API filters by: "created" or "occurred". */
+  /** Date the API filters by: "created", "occurred" or "starts". */
   dates?: string;
   /** Tab of the customer page that holds the list. */
   tab?: string;

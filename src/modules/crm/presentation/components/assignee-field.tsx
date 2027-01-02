@@ -10,6 +10,7 @@ import { loadAllPages } from "../../application/load-all-pages";
 import type { AssignableUser } from "../../domain/entities/user";
 import { useCrm } from "../hooks/use-crm";
 import { memberName } from "../labels";
+import { RecordField } from "./record-field";
 
 export function AssigneeField({
   value,
@@ -94,5 +95,28 @@ export function AssigneeField({
       )}
       {error && <Notice onRetry={reload}>{error}</Notice>}
     </div>
+  );
+}
+
+export function AssigneeFilter({ value }: { value?: string }) {
+  const crm = useCrm();
+  const load = useCallback(
+    async (signal: AbortSignal) => {
+      const team = await loadAllPages((offset) =>
+        crm.listAssignableUsers(offset, signal),
+      );
+      return team.map(({ id, name }) => ({ id, label: name }));
+    },
+    [crm],
+  );
+  return (
+    <RecordField
+      name="assigned_to_id"
+      label="Responsable"
+      emptyLabel="Todos"
+      loadingLabel="Cargando equipo…"
+      load={load}
+      value={value}
+    />
   );
 }

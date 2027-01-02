@@ -27,7 +27,7 @@ import { buildListServices } from "./list-services.use-case";
 import { buildListTicketComments } from "./list-ticket-comments.use-case";
 import { buildListTickets } from "./list-tickets.use-case";
 import { buildReactivateCustomer } from "./reactivate-customer.use-case";
-import { buildUpdateAppointmentStatus } from "./update-appointment-status.use-case";
+import { buildUpdateAppointment } from "./update-appointment.use-case";
 import { buildUpdateContact } from "./update-contact.use-case";
 import { buildUpdateCustomer } from "./update-customer.use-case";
 import { buildUpdateInteraction } from "./update-interaction.use-case";
@@ -66,7 +66,7 @@ export function createCrmUseCases(repositories: CrmRepositories) {
     updateInteraction: buildUpdateInteraction(repositories.interactions),
     listAppointments: buildListAppointments(repositories.appointments),
     createAppointment: buildCreateAppointment(repositories.appointments),
-    updateAppointmentStatus: buildUpdateAppointmentStatus(repositories.appointments),
+    updateAppointment: buildUpdateAppointment(repositories.appointments),
     listTickets: buildListTickets(repositories.tickets),
     getTicket: buildGetTicket(repositories.tickets),
     createTicket: buildCreateTicket(repositories.tickets),
