@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   EmptyState,
   Loading,
@@ -12,10 +11,10 @@ import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
 import type { Customer } from "../../domain/entities/customer";
 import { useCrm } from "../hooks/use-crm";
-import { useListFilters } from "../hooks/use-list-filters";
+import { useListFilters, type FilterValues } from "../hooks/use-list-filters";
 import { useSavedFocus } from "../hooks/use-saved-focus";
 import { activeStates } from "../labels";
-import { ActiveFilter, type ActiveFilterValues } from "./active-filter";
+import { ActiveFilter } from "./active-filter";
 import { ContactForm } from "./contact-form";
 import { ContactRow } from "./contact-row";
 import { CreatePanel } from "./create-panel";
@@ -28,11 +27,12 @@ export function ContactPanel({
   onReloadCustomer: () => void;
 }) {
   const crm = useCrm();
-  const router = useRouter();
-  const { search, state, offset, filtered, query } = useListFilters(
-    "is_active",
-    activeStates,
-  );
+  const filters = useListFilters({
+    search: true,
+    options: { is_active: activeStates },
+    tab: "contactos",
+  });
+  const { values, offset, filtered, query } = filters;
   const load = useCallback(
     (signal: AbortSignal) =>
       crm.listContacts(`customer_id=${customer.id}&${query}`, signal),
@@ -42,13 +42,11 @@ export function ContactPanel({
   const { results, markSaved } = useSavedFocus(data);
   const [message, setMessage] = useState("");
 
-  function show(values: ActiveFilterValues & { offset?: string }) {
-    const next = new URLSearchParams({ tab: "contactos" });
-    for (const [key, value] of Object.entries(values))
-      if (value) next.set(key, value);
+  function show(next: FilterValues, nextOffset?: number) {
     setMessage("");
-    router.push(`/clientes/${customer.id}?${next}`, { scroll: false });
+    filters.show(next, nextOffset);
   }
+
   return (
     <CreatePanel
       label="Contactos"
@@ -66,11 +64,10 @@ export function ContactPanel({
       <ActiveFilter
         label="Buscar contactos"
         placeholder="Nombre, apellido o correo"
-        search={search}
-        state={state}
-        onChange={(values) => {
+        values={values}
+        onChange={(next) => {
           results.current?.focus();
-          show(values);
+          show(next);
         }}
       />
       <SuccessMessage className="mb-4">{message}</SuccessMessage>
@@ -120,9 +117,7 @@ export function ContactPanel({
               <Pagination
                 total={data.total}
                 offset={offset}
-                onChange={(next) =>
-                  show({ search, is_active: state, offset: String(next) })
-                }
+                onChange={(next) => show(values, next)}
               />
             </>
           )

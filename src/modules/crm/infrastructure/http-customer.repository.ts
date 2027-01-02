@@ -19,4 +19,6 @@ export const httpCustomerRepository: CustomerRepository = {
       method: "PATCH",
       body: JSON.stringify(data),
     }),
+  archive: (id) =>
+    request<Customer>(`${base}/${id}/archive`, { method: "POST" }),
 };

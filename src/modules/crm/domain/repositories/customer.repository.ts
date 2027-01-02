@@ -6,4 +6,5 @@ export interface CustomerRepository {
   get(id: string, signal?: AbortSignal): Promise<Customer>;
   create(data: CustomerInput): Promise<Customer>;
   update(id: string, data: Partial<CustomerInput>): Promise<Customer>;
+  archive(id: string): Promise<Customer>;
 }

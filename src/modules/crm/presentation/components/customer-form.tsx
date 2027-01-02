@@ -11,7 +11,7 @@ import { SaveError } from "@/components/ui/feedback";
 import { AssigneeField } from "./assignee-field";
 import type { Customer, CustomerInput } from "../../domain/entities/customer";
 import { useCrm } from "../hooks/use-crm";
-import { customerStatuses, customerTypes } from "../labels";
+import { customerTypes, openCustomerStatuses } from "../labels";
 import { optionValue, requiredText, textValue } from "../form-values";
 
 export function CustomerForm({
@@ -29,6 +29,7 @@ export function CustomerForm({
   const user = useSession();
   const router = useRouter();
   const { run, pending, ...failure } = useMutation();
+  const archived = customer?.status === "INACTIVE";
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
@@ -36,7 +37,9 @@ export function CustomerForm({
       const data: CustomerInput = {
         name: requiredText(form, "name", "Nombre"),
         customer_type: optionValue(form, "customer_type", customerTypes),
-        status: optionValue(form, "status", customerStatuses),
+        status: archived
+          ? "INACTIVE"
+          : optionValue(form, "status", openCustomerStatuses),
         tax_id: textValue(form, "tax_id") || null,
         notes: textValue(form, "notes") || null,
       };
@@ -84,15 +87,25 @@ export function CustomerForm({
               ))}
             </Select>
           </Field>
-          <Field label="Estado" invalid={failure.fields.includes("status")}>
-            <Select name="status" defaultValue={customer?.status ?? "PROSPECT"}>
-              {Object.entries(customerStatuses).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </Field>
+          {archived ? (
+            <p className="self-center text-sm text-muted-foreground">
+              Cliente archivado. Reactívalo desde su ficha para cambiar el
+              estado.
+            </p>
+          ) : (
+            <Field label="Estado" invalid={failure.fields.includes("status")}>
+              <Select
+                name="status"
+                defaultValue={customer?.status ?? "PROSPECT"}
+              >
+                {Object.entries(openCustomerStatuses).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
         </div>
         <Field
           label="Identificador fiscal (opcional)"

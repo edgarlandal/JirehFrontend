@@ -1,6 +1,7 @@
+/** Statuses a form can set; archiving is a separate action. */
+export const openCustomerStatuses = { PROSPECT: "Prospecto", ACTIVE: "Activo" };
 export const customerStatuses = {
-  PROSPECT: "Prospecto",
-  ACTIVE: "Activo",
+  ...openCustomerStatuses,
   INACTIVE: "Archivado",
 };
 export const customerTypes = { COMPANY: "Empresa", PERSON: "Persona" };
@@ -39,9 +40,9 @@ export function formatDate(value: string) {
   }).format(new Date(value));
 }
 
-export function localDateTime() {
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
+/** Value of a `datetime-local` control, which has no seconds. */
+export function localDateTime(date = new Date()) {
+  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
 }
 

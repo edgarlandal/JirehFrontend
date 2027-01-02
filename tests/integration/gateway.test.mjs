@@ -208,7 +208,7 @@ test("cross-origin mutations and unsupported proxy paths are rejected", async ()
   );
   assert.equal(
     (
-      await fetch(`${origin}/api/crm/customers/${id}/archive`, {
+      await fetch(`${origin}/api/crm/customers/${id}/unknown`, {
         method: "POST",
       })
     ).status,
