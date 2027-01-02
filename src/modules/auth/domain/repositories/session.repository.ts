@@ -1,4 +1,5 @@
 import type { AuthenticatedUser } from "../entities/authenticated-user";
+import type { ProfileInput } from "../profile";
 import type { RegistrationInput } from "../registration";
 
 export interface Credentials {
@@ -15,4 +16,7 @@ export interface SessionRepository {
   /** `revoked` is false when only this browser's session could be closed. */
   signOut(): Promise<{ revoked: boolean }>;
   register(input: RegistrationInput): Promise<void>;
+  updateProfile(input: ProfileInput): Promise<void>;
+  /** Also ends the session of this browser. */
+  deleteAccount(): Promise<void>;
 }

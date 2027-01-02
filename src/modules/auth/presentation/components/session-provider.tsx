@@ -6,7 +6,10 @@ import { Loading, Notice } from "@/components/ui/feedback";
 import type { AuthenticatedUser } from "../../domain/entities/authenticated-user";
 import { useAuth } from "../hooks/use-auth";
 
-const SessionContext = createContext<AuthenticatedUser | null>(null);
+const SessionContext = createContext<{
+  user: AuthenticatedUser;
+  reload: () => void;
+} | null>(null);
 
 export function SessionProvider({ children }: { children: React.ReactNode }) {
   const { getCurrentUser } = useAuth();
@@ -27,11 +30,22 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       </main>
     );
   return (
-    <SessionContext.Provider value={data}>{children}</SessionContext.Provider>
+    <SessionContext.Provider value={{ user: data, reload }}>
+      {children}
+    </SessionContext.Provider>
   );
 }
+function useSessionContext() {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error("useSession requires SessionProvider");
+  return session;
+}
+
 export function useSession() {
-  const user = useContext(SessionContext);
-  if (!user) throw new Error("useSession requires SessionProvider");
-  return user;
+  return useSessionContext().user;
+}
+
+/** Asks the API for the user again, keeping the screen open. */
+export function useReloadSession() {
+  return useSessionContext().reload;
 }

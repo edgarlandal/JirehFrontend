@@ -3,7 +3,14 @@ import { cookies } from "next/headers";
 import { backendFetch, isSameOrigin, jsonResponse, unavailableResponse } from "@/lib/api/backend";
 import { translateBackendError } from "@/lib/api/backend-error";
 import { ACCESS_COOKIE, clearTokens, isTokens, REFRESH_COOKIE, saveTokens } from "@/lib/auth/cookies";
+import { parseProfile, type ProfileInput } from "../domain/profile";
 import { parseRegistration, type RegistrationInput } from "../domain/registration";
+
+async function errorResponse(response: Response) {
+  if (response.status >= 500) return unavailableResponse();
+  const { status, ...error } = translateBackendError(response.status, await response.json().catch(() => null));
+  return jsonResponse(error, status);
+}
 
 export async function handleLogin(request: Request) {
   if (!isSameOrigin(request)) return jsonResponse({ message: "Solicitud no permitida." }, 403);
@@ -85,10 +92,8 @@ export async function handleRegistration(request: Request) {
       body: JSON.stringify(input),
     });
     if (response.ok) return jsonResponse({ success: true }, 201);
-    if (response.status >= 500) return unavailableResponse();
     if (response.status === 429) return jsonResponse({ message: "Alcanzaste el límite de registros. Intenta nuevamente en una hora." }, 429);
-    const { status, ...error } = translateBackendError(response.status, await response.json().catch(() => null));
-    return jsonResponse(error, status);
+    return await errorResponse(response);
   } catch { return unavailableResponse(); }
 }
 
@@ -100,4 +105,35 @@ export async function handleSession(request: Request) {
     if (!response.ok) return jsonResponse({ message: "No pudimos verificar tu sesión." }, response.status === 400 ? 401 : response.status);
     return jsonResponse(await response.json());
   } catch { return unavailableResponse(); }
+}
+
+async function changeOwnAccount(request: Request, init: RequestInit) {
+  const token = (await cookies()).get(ACCESS_COOKIE)?.value;
+  if (!token) return jsonResponse({ message: "Inicia sesión para continuar." }, 401);
+  try {
+    const response = await backendFetch(request, "/users/me", {
+      ...init,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+    });
+    return response.ok ? jsonResponse({ success: true }) : await errorResponse(response);
+  } catch { return unavailableResponse(); }
+}
+
+export async function handleProfileUpdate(request: Request) {
+  if (!isSameOrigin(request)) return jsonResponse({ message: "Solicitud no permitida." }, 403);
+  let body: unknown;
+  try { body = await request.json(); } catch { return jsonResponse({ message: "Revisa los datos del formulario." }, 400); }
+  let input: ProfileInput;
+  try { input = parseProfile(body); } catch (error) {
+    return jsonResponse({ message: error instanceof Error ? error.message : "Revisa los datos del formulario." }, 422);
+  }
+  return changeOwnAccount(request, { method: "PATCH", body: JSON.stringify(input) });
+}
+
+export async function handleAccountDeletion(request: Request) {
+  if (!isSameOrigin(request)) return jsonResponse({ message: "Solicitud no permitida." }, 403);
+  const response = await changeOwnAccount(request, { method: "DELETE" });
+  // Logging out would fail: the API deletes the refresh tokens together with the account.
+  if (response.ok) await clearTokens();
+  return response;
 }

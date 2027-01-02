@@ -20,6 +20,7 @@ export default async function LoginPage({
         expired={query.expired === "1"}
         logoutWarning={query.logout === "local"}
         registered={query.registered === "1"}
+        deleted={query.deleted === "1"}
       />
     </AuthLayout>
   );

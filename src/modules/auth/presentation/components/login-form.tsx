@@ -17,11 +17,13 @@ export function LoginForm({
   expired,
   logoutWarning,
   registered,
+  deleted,
 }: {
   next: string;
   expired: boolean;
   logoutWarning: boolean;
   registered: boolean;
+  deleted: boolean;
 }) {
   const router = useRouter();
   const { signIn } = useAuth();
@@ -47,6 +49,14 @@ export function LoginForm({
           className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
         >
           Tu cuenta fue creada. Ya puedes iniciar sesión.
+        </p>
+      )}
+      {deleted && (
+        <p
+          role="status"
+          className="rounded-lg bg-emerald-50 p-3 text-sm text-emerald-800"
+        >
+          Tu cuenta fue eliminada.
         </p>
       )}
       {expired && (

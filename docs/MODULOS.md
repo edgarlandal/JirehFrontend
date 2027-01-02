@@ -17,13 +17,15 @@ flowchart TD
 
 ## `auth`
 
-Sesión, acceso y registro.
+Sesión, acceso, registro y perfil.
 
 | Caso de uso | Endpoint de Next.js | FastAPI |
 | --- | --- | --- |
 | `signIn` | `POST /api/auth/login` | `POST /auth/login` |
 | `register` | `POST /api/auth/register` | `POST /auth/register` |
 | `signOut` | `POST /api/auth/logout` | `POST /auth/logout` |
+| `updateProfile` | `PATCH /api/auth/profile` | `PATCH /users/me` |
+| `deleteAccount` | `DELETE /api/auth/profile` | `DELETE /users/me` |
 | `getCurrentUser` | `GET /api/auth/session` | `GET /users/me` |
 | `hasActiveSession` | `GET /api/auth/session` | `GET /users/me` |
 
@@ -32,10 +34,12 @@ Sesión, acceso y registro.
 | Pieza | Responsabilidad |
 | --- | --- |
 | `domain/registration.ts` | Validación del registro, compartida por navegador y servidor |
+| `domain/profile.ts` | Validación del nombre y los apellidos, también en el registro |
 | `domain/redirect.ts` | `safeReturnPath`: destinos permitidos tras el login |
 | `infrastructure/auth-http-handlers.ts` | Manejadores de `/api/auth/*`; leen y escriben las cookies |
 | `LoginForm`, `RegisterForm`, `AuthLayout` | Pantallas de acceso |
-| `SessionProvider`, `useSession` | Usuario actual para todo el panel |
+| `Profile`, `ProfileForm`, `DeleteAccountForm` | Pantalla `/perfil`; la baja solo se ofrece a quien no es administrador |
+| `SessionProvider`, `useSession`, `useReloadSession` | Usuario actual para todo el panel |
 | `useGuestRedirect` | Saca del login a quien ya tiene sesión |
 
 ## `crm`
