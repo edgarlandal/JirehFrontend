@@ -1,48 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
-import { Plus, Search } from "lucide-react";
+import { useCallback, useRef } from "react";
+import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input, Select } from "@/components/ui/input";
 import { EmptyState, Loading, Notice } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
+import { useSession } from "@/modules/auth/client";
+import { invertedRangeMessage } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { useListFilters } from "../hooks/use-list-filters";
-import { customerStatuses } from "../labels";
+import { customerStatuses, customerTypes } from "../labels";
+import { CustomerFilters } from "./customer-filters";
 import { CustomerTable } from "./customer-table";
 
 export function CustomerList() {
   const crm = useCrm();
-  const params = useSearchParams();
-  const router = useRouter();
-  const { search, state: status, offset, query } = useListFilters(
-    "status",
-    customerStatuses,
-  );
+  const isAdmin = useSession().role === "admin";
+  const { values, offset, filtered, query, invertedRange, show } =
+    useListFilters({
+      search: true,
+      options: { status: customerStatuses, customer_type: customerTypes },
+      // Everyone else only has their own customers.
+      ids: isAdmin ? ["assigned_to_id"] : [],
+      dates: "created",
+    });
   const load = useCallback(
-    (signal: AbortSignal) => crm.listCustomers(query, signal),
-    [crm, query],
+    async (signal: AbortSignal) => {
+      if (invertedRange) throw new Error(invertedRangeMessage);
+      return crm.listCustomers(query, signal);
+    },
+    [crm, query, invertedRange],
   );
   const { data, loading, error, reload } = useResource(load);
-
-  function changePage(nextOffset: number) {
-    const next = new URLSearchParams(params);
-    next.set("offset", String(nextOffset));
-    router.push(`/clientes?${next}`);
-  }
-  function filter(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const next = new URLSearchParams();
-    const value = String(form.get("search") ?? "").trim();
-    if (value) next.set("search", value);
-    if (form.get("status")) next.set("status", String(form.get("status")));
-    router.push(`/clientes?${next}`);
-  }
+  const results = useRef<HTMLDivElement>(null);
 
   return (
     <>
@@ -58,87 +51,63 @@ export function CustomerList() {
         </Button>
       </PageHeader>
       <div className="overflow-hidden rounded-xl border bg-card">
-        <form
-          key={`${search}-${status}`}
-          onSubmit={filter}
-          className="flex flex-wrap items-center gap-3 border-b p-4"
+        <CustomerFilters
+          values={values}
+          canFilterByOwner={isAdmin}
+          onChange={(next) => {
+            results.current?.focus();
+            show(next);
+          }}
+        />
+        <div
+          ref={results}
+          tabIndex={-1}
+          role="group"
+          aria-label="Lista de clientes"
+          className="outline-none"
         >
-          <label className="relative min-w-48 flex-1">
-            <span className="sr-only">Buscar clientes</span>
-            <Search
-              size={17}
-              className="absolute top-3.5 left-3 text-muted-foreground"
-              aria-hidden="true"
-            />
-            <Input
-              name="search"
-              defaultValue={search}
-              maxLength={255}
-              placeholder="Buscar por nombre o identificador fiscal"
-              className="pl-10"
-            />
-          </label>
-          <label className="w-full sm:w-44">
-            <span className="sr-only">Estado del cliente</span>
-            <Select name="status" defaultValue={status}>
-              <option value="">Todos los estados</option>
-              {Object.entries(customerStatuses).map(([key, label]) => (
-                <option key={key} value={key}>
-                  {label}
-                </option>
-              ))}
-            </Select>
-          </label>
-          <Button type="submit" variant="outline" className="h-11">
-            Buscar
-          </Button>
-          {(search || status) && (
-            <Button variant="ghost" asChild>
-              <Link href="/clientes">Limpiar filtros</Link>
-            </Button>
+          {loading ? (
+            <div className="px-5">
+              <Loading />
+            </div>
+          ) : error ? (
+            <div className="p-4">
+              <Notice onRetry={invertedRange ? undefined : reload}>{error}</Notice>
+            </div>
+          ) : (
+            data && (
+              <>
+                {!data.items.length ? (
+                  <EmptyState
+                    title={
+                      filtered
+                        ? "No hay coincidencias"
+                        : "Tu primer cliente empieza aquí"
+                    }
+                    description={
+                      filtered
+                        ? "Prueba con otro nombre o cambia los filtros."
+                        : "Agrega un cliente para registrar conversaciones, organizar citas y dar seguimiento a sus tickets."
+                    }
+                  >
+                    {!filtered && (
+                      <Button asChild>
+                        <Link href="/clientes/nuevo">Crear primer cliente</Link>
+                      </Button>
+                    )}
+                  </EmptyState>
+                ) : (
+                  <CustomerTable customers={data.items} />
+                )}
+                <Pagination
+                  total={data.total}
+                  offset={offset}
+                  onChange={(next) => show(values, next)}
+                />
+              </>
+            )
           )}
-        </form>
-        {loading ? (
-          <div className="px-5">
-            <Loading />
-          </div>
-        ) : error ? (
-          <div className="p-4">
-            <Notice onRetry={reload}>{error}</Notice>
-          </div>
-        ) : (
-          data && (
-            <>
-              {!data.items.length ? (
-                <EmptyState
-                  title={
-                    search || status
-                      ? "No hay coincidencias"
-                      : "Tu primer cliente empieza aquí"
-                  }
-                  description={
-                    search || status
-                      ? "Prueba con otro nombre o cambia los filtros de búsqueda."
-                      : "Agrega un cliente para registrar conversaciones, organizar citas y dar seguimiento a sus tickets."
-                  }
-                >
-                  {!(search || status) && (
-                    <Button asChild>
-                      <Link href="/clientes/nuevo">Crear primer cliente</Link>
-                    </Button>
-                  )}
-                </EmptyState>
-              ) : (
-                <CustomerTable customers={data.items} />
-              )}
-              <Pagination
-                total={data.total}
-                offset={offset}
-                onChange={changePage}
-              />
-            </>
-          )
-        )}
+        </div>
       </div>
     </>
   );

@@ -1,9 +1,12 @@
 "use client";
 
+import { useState } from "react";
 import { Mail, MessageCircle, Phone, StickyNote, Users, type LucideIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useSession } from "@/modules/auth/client";
 import type { Channel, Interaction } from "../../domain/entities/interaction";
 import { channels, formatDate, memberName } from "../labels";
+import { InteractionForm } from "./interaction-form";
 
 const channelIcons: Record<Channel, LucideIcon> = {
   CALL: Phone,
@@ -13,9 +16,39 @@ const channelIcons: Record<Channel, LucideIcon> = {
   NOTE: StickyNote,
 };
 
-export function InteractionItem({ interaction }: { interaction: Interaction }) {
+export function InteractionItem({
+  interaction,
+  onSaved,
+  onReload,
+}: {
+  interaction: Interaction;
+  onSaved: () => void;
+  onReload: () => void;
+}) {
   const user = useSession();
   const Icon = channelIcons[interaction.channel];
+  const [editing, setEditing] = useState(false);
+  const [opened, setOpened] = useState(false);
+
+  if (editing)
+    return (
+      <li>
+        <InteractionForm
+          customerId={interaction.customer_id}
+          interaction={interaction}
+          onCancel={() => setEditing(false)}
+          onSaved={() => {
+            setEditing(false);
+            onSaved();
+          }}
+          onReload={() => {
+            setEditing(false);
+            onReload();
+          }}
+        />
+      </li>
+    );
+
   return (
     <li className="group relative pb-7 pl-13">
       <span
@@ -50,6 +83,19 @@ export function InteractionItem({ interaction }: { interaction: Interaction }) {
         )}
         {interaction.contact_name && ` · Contacto: ${interaction.contact_name}`}
       </p>
+      <Button
+        variant="outline"
+        className="mt-3"
+        aria-label={`Editar ${channels[interaction.channel].toLowerCase()} del ${formatDate(interaction.occurred_at)}`}
+        // Mounts again when the form closes, which returns focus here.
+        autoFocus={opened}
+        onClick={() => {
+          setEditing(true);
+          setOpened(true);
+        }}
+      >
+        Editar
+      </Button>
     </li>
   );
 }

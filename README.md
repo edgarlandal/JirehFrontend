@@ -52,7 +52,7 @@ npm run test:integration # después de compilar
 | Ruta | Contenido |
 | --- | --- |
 | `/login` y `/registro` | Acceso y alta de cuentas. La contraseña requiere entre 8 y 128 caracteres, mayúscula, minúscula y número |
-| `/clientes` | Búsqueda, filtro por estado y paginación |
+| `/clientes` | Búsqueda, filtros por estado, tipo, responsable y fecha de alta, y paginación |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas, tickets y contactos |
 | `/clientes/[id]/tickets/[ticketId]` | Detalle, cambio de estado y comentarios internos |

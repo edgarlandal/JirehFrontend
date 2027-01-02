@@ -20,7 +20,7 @@ export function ServiceField({ invalid }: { invalid: boolean }) {
   return (
     <RecordField
       name="service_id"
-      label="Servicio"
+      label="Servicio (opcional)"
       emptyLabel="Sin servicio"
       loadingLabel="Cargando servicios…"
       load={load}

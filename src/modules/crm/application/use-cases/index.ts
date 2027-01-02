@@ -7,6 +7,7 @@ import type { TicketRepository } from "../../domain/repositories/ticket.reposito
 import type { TicketCommentRepository } from "../../domain/repositories/ticket-comment.repository";
 import type { UserRepository } from "../../domain/repositories/user.repository";
 import { buildAddTicketComment } from "./add-ticket-comment.use-case";
+import { buildArchiveCustomer } from "./archive-customer.use-case";
 import { buildCreateAppointment } from "./create-appointment.use-case";
 import { buildCreateContact } from "./create-contact.use-case";
 import { buildCreateCustomer } from "./create-customer.use-case";
@@ -25,9 +26,11 @@ import { buildListInteractions } from "./list-interactions.use-case";
 import { buildListServices } from "./list-services.use-case";
 import { buildListTicketComments } from "./list-ticket-comments.use-case";
 import { buildListTickets } from "./list-tickets.use-case";
+import { buildReactivateCustomer } from "./reactivate-customer.use-case";
 import { buildUpdateAppointmentStatus } from "./update-appointment-status.use-case";
 import { buildUpdateContact } from "./update-contact.use-case";
 import { buildUpdateCustomer } from "./update-customer.use-case";
+import { buildUpdateInteraction } from "./update-interaction.use-case";
 import { buildUpdateService } from "./update-service.use-case";
 import { buildUpdateTicketStatus } from "./update-ticket-status.use-case";
 
@@ -48,6 +51,8 @@ export function createCrmUseCases(repositories: CrmRepositories) {
     getCustomer: buildGetCustomer(repositories.customers),
     createCustomer: buildCreateCustomer(repositories.customers),
     updateCustomer: buildUpdateCustomer(repositories.customers),
+    archiveCustomer: buildArchiveCustomer(repositories.customers),
+    reactivateCustomer: buildReactivateCustomer(repositories.customers),
     listContacts: buildListContacts(repositories.contacts),
     createContact: buildCreateContact(repositories.contacts),
     updateContact: buildUpdateContact(repositories.contacts),
@@ -58,6 +63,7 @@ export function createCrmUseCases(repositories: CrmRepositories) {
     deactivateService: buildDeactivateService(repositories.services),
     listInteractions: buildListInteractions(repositories.interactions),
     createInteraction: buildCreateInteraction(repositories.interactions),
+    updateInteraction: buildUpdateInteraction(repositories.interactions),
     listAppointments: buildListAppointments(repositories.appointments),
     createAppointment: buildCreateAppointment(repositories.appointments),
     updateAppointmentStatus: buildUpdateAppointmentStatus(repositories.appointments),

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { useRouter } from "next/navigation";
 import {
   EmptyState,
   Loading,
@@ -13,10 +12,10 @@ import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
 import { useSession } from "@/modules/auth/client";
 import { useCrm } from "../hooks/use-crm";
-import { useListFilters } from "../hooks/use-list-filters";
+import { useListFilters, type FilterValues } from "../hooks/use-list-filters";
 import { useSavedFocus } from "../hooks/use-saved-focus";
 import { activeStates } from "../labels";
-import { ActiveFilter, type ActiveFilterValues } from "./active-filter";
+import { ActiveFilter } from "./active-filter";
 import { CreatePanel } from "./create-panel";
 import { ServiceForm } from "./service-form";
 import { ServiceRow } from "./service-row";
@@ -24,11 +23,11 @@ import { ServiceRow } from "./service-row";
 export function ServiceList() {
   const crm = useCrm();
   const canManage = useSession().role === "admin";
-  const router = useRouter();
-  const { search, state, offset, filtered, query } = useListFilters(
-    "is_active",
-    activeStates,
-  );
+  const filters = useListFilters({
+    search: true,
+    options: { is_active: activeStates },
+  });
+  const { values, offset, filtered, query } = filters;
   const load = useCallback(
     (signal: AbortSignal) => crm.listServices(query, signal),
     [crm, query],
@@ -37,12 +36,9 @@ export function ServiceList() {
   const { results, markSaved } = useSavedFocus(data);
   const [message, setMessage] = useState("");
 
-  function show(values: ActiveFilterValues & { offset?: string }) {
-    const next = new URLSearchParams();
-    for (const [key, value] of Object.entries(values))
-      if (value) next.set(key, value);
+  function show(next: FilterValues, nextOffset?: number) {
     setMessage("");
-    router.push(`/servicios?${next}`, { scroll: false });
+    filters.show(next, nextOffset);
   }
 
   return (
@@ -68,11 +64,10 @@ export function ServiceList() {
           <ActiveFilter
             label="Buscar servicios"
             placeholder="Nombre o categoría"
-            search={search}
-            state={state}
-            onChange={(values) => {
+            values={values}
+            onChange={(next) => {
               results.current?.focus();
-              show(values);
+              show(next);
             }}
           />
           <SuccessMessage className="mb-4">{message}</SuccessMessage>
@@ -125,9 +120,7 @@ export function ServiceList() {
                   <Pagination
                     total={data.total}
                     offset={offset}
-                    onChange={(next) =>
-                      show({ search, is_active: state, offset: String(next) })
-                    }
+                    onChange={(next) => show(values, next)}
                   />
                 </>
               )

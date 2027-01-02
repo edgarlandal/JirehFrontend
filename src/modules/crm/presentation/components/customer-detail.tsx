@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useCallback, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, Pencil } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 import { Loading, Notice, SuccessMessage } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -13,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { useCrm } from "../hooks/use-crm";
 import { customerStatuses, customerTypes } from "../labels";
 import { ContactPanel } from "./contact-panel";
+import { CustomerActions } from "./customer-actions";
 import { CustomerForm } from "./customer-form";
 import { InteractionPanel } from "./interaction-panel";
 import { AppointmentPanel } from "./appointment-panel";
@@ -31,7 +31,7 @@ export function CustomerDetail({ id }: { id: string }) {
   const selected = params.get("tab") ?? "interacciones";
   const tab = Object.hasOwn(tabs, selected) ? selected : "interacciones";
   const [editing, setEditing] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [message, setMessage] = useState("");
   const editButton = useRef<HTMLButtonElement>(null);
   const load = useCallback(
     (signal: AbortSignal) => crm.getCustomer(id, signal),
@@ -64,20 +64,23 @@ export function CustomerDetail({ id }: { id: string }) {
               title={customer.name}
               description={customerTypes[customer.customer_type]}
             >
-              <Button
-                ref={editButton}
-                variant="outline"
-                onClick={() => {
+              <CustomerActions
+                customer={customer}
+                editing={editing}
+                editButton={editButton}
+                onToggleEdit={() => {
                   setEditing(!editing);
-                  setSaved(false);
+                  setMessage("");
                 }}
-              >
-                <Pencil size={15} aria-hidden="true" />
-                {editing ? "Cerrar edición" : "Editar cliente"}
-              </Button>
+                onSaved={(text) => {
+                  setMessage(text);
+                  reload();
+                }}
+                onReload={reload}
+              />
             </PageHeader>
             <SuccessMessage className="mb-5">
-              {saved && "Cambios guardados."}
+              {message}
             </SuccessMessage>
             {editing ? (
               <CustomerForm
@@ -85,7 +88,7 @@ export function CustomerDetail({ id }: { id: string }) {
                 customer={customer}
                 onSaved={() => {
                   closeForm();
-                  setSaved(true);
+                  setMessage("Cambios guardados.");
                   reload();
                 }}
                 onCancel={closeForm}
@@ -134,8 +137,7 @@ export function CustomerDetail({ id }: { id: string }) {
                   {customer.status === "INACTIVE" && (
                     <p className="mt-2 mb-4 rounded-lg bg-muted p-4 text-sm">
                       Este cliente está archivado. Puedes consultar su historial
-                      y comentar tickets. Cambia su estado al editarlo para
-                      crear nuevos registros.
+                      y comentar tickets. Reactívalo para crear nuevos registros.
                     </p>
                   )}
                   <nav

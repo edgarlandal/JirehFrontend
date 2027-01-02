@@ -44,10 +44,10 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 
 | Recurso | Casos de uso | Operaciones del gateway |
 | --- | --- | --- |
-| `customers` | `listCustomers`, `getCustomer`, `createCustomer`, `updateCustomer` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
+| `customers` | `listCustomers`, `getCustomer`, `createCustomer`, `updateCustomer`, `archiveCustomer`, `reactivateCustomer` | `GET` y `POST` en la lista; `GET` y `PATCH` por id; `POST` en `/customers/{id}/archive` |
 | `contacts` | `listContacts`, `createContact`, `updateContact`, `deactivateContact` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/contacts/{id}/deactivate` |
 | `services` | `listServices`, `createService`, `updateService`, `deactivateService` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/services/{id}/deactivate` |
-| `interactions` | `listInteractions`, `createInteraction` | `GET` y `POST` en la lista |
+| `interactions` | `listInteractions`, `createInteraction`, `updateInteraction` | `GET` y `POST` en la lista; `PATCH` por id |
 | `appointments` | `listAppointments`, `createAppointment`, `updateAppointmentStatus` | `GET` y `POST` en la lista; `PATCH` por id |
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicketStatus` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
 | `ticket-comments` | `listTicketComments`, `addTicketComment` | `GET` y `POST` en la lista |
@@ -59,23 +59,25 @@ El gateway responde 404 a cualquier otra operación. La lista vive en `applicati
 
 | Ruta | Componente | Contiene |
 | --- | --- | --- |
-| `/clientes` | `CustomerList` | Filtros, `CustomerTable` y paginación |
+| `/clientes` | `CustomerList` | `CustomerFilters`, `CustomerTable` y paginación |
 | `/clientes/nuevo` | `CustomerForm` | Alta |
 | `/clientes/[id]` | `CustomerDetail` | Datos, `CustomerForm` para editar y una pestaña por panel |
-| `/clientes/[id]?tab=interacciones` | `InteractionPanel` | `InteractionForm`, `InteractionItem` |
+| `/clientes/[id]?tab=interacciones` | `InteractionPanel` | Filtros en la URL, `InteractionForm`, `InteractionItem` |
 | `/clientes/[id]?tab=citas` | `AppointmentPanel` | `AppointmentForm`, `AppointmentRow` |
 | `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketForm`, `TicketRow` |
 | `/clientes/[id]?tab=contactos` | `ContactPanel` | Filtros en la URL, `ContactForm`, `ContactRow` |
 | `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | Cambio de estado y `TicketComments` |
 | `/servicios` | `ServiceList` | `ServiceForm`, `ServiceRow` |
 
-Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets, y `ServiceField`, los servicios activos en tickets; ambos usan `RecordField`. Contactos y servicios comparten además `ActiveFilter`, `ActiveActions`, `useListFilters` y `useSavedFocus`.
+Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets, y `ServiceField`, los servicios activos en tickets; ambos usan `RecordField`. Contactos y servicios comparten además `ActiveFilter` y `ActiveActions`.
+
+Los listados con filtros usan `useListFilters`, que los lee de la URL e ignora los inválidos, y `FilterForm`. `useSavedFocus` conserva el foco si un registro guardado deja de cumplir el filtro.
 
 ### Reglas que refleja la interfaz
 
 FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazaría.
 
-- **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos y comentar tickets.
+- **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos e interacciones y comentar tickets. Se archiva y se reactiva desde su ficha, no en el formulario.
 - **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
 - **Servicio:** lo gestiona solo un administrador. Desactivado, no se ofrece en tickets nuevos.
 - **Cita:** debe terminar después de empezar y tener responsable.
@@ -106,7 +108,7 @@ stateDiagram-v2
 - `presentation/labels.ts`: textos en español de estados, canales y prioridades, y formato de fechas.
 - `application/changed-fields.ts`: envía solo lo modificado al editar.
 - `application/load-all-pages.ts`: reúne todas las páginas para un selector.
-- `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO.
+- `presentation/form-values.ts`: lectura y comprobación de campos; las fechas salen en ISO. `dayRange` convierte días locales completos en instantes y `editedDate` conserva una fecha que no se tocó.
 
 ## Piezas compartidas
 

@@ -4,6 +4,7 @@ const uuidSegment = /(?<=\/)[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9
 const routes = new Map<string, string[]>([
   ["/customers", ["GET", "POST"]],
   ["/customers/:id", ["GET", "PATCH"]],
+  ["/customers/:id/archive", ["POST"]],
   ["/contacts", ["GET", "POST"]],
   ["/contacts/:id", ["PATCH"]],
   ["/contacts/:id/deactivate", ["POST"]],
@@ -11,6 +12,7 @@ const routes = new Map<string, string[]>([
   ["/services/:id", ["PATCH"]],
   ["/services/:id/deactivate", ["POST"]],
   ["/interactions", ["GET", "POST"]],
+  ["/interactions/:id", ["PATCH"]],
   ["/appointments", ["GET", "POST"]],
   ["/appointments/:id", ["PATCH"]],
   ["/tickets", ["GET", "POST"]],
