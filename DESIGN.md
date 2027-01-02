@@ -151,7 +151,7 @@ Use the system sans stack. Page headings use headline-mobile below the small bre
 
 ## Layout
 
-The app becomes a two-column layout at the large breakpoint (64rem): a sticky navy sidebar (232px) and a flexible main region, capped at 72rem. Main padding is 20px horizontally and 32px vertically, then 32px horizontally at 40rem, and 40px on both axes at 64rem. Below the large breakpoint, navigation collapses to a compact top bar. At 80rem the client page places its data (260px) beside the follow-up panel; below that they stack. Headers wrap; client-detail tabs can scroll horizontally. Forms usually cap at 42rem and pair fields at the small breakpoint. The login form caps at 24rem; its introduction panel appears at 64rem.
+The app becomes a two-column layout at the large breakpoint (64rem): a sticky navy sidebar (232px) and a flexible main region, capped at 72rem. Main padding is 20px horizontally and 32px vertically, then 32px horizontally at 40rem, and 40px on both axes at 64rem. Below the large breakpoint, navigation collapses to a compact top bar with the sections in a second row that can scroll horizontally. At 80rem the client page places its data (260px) beside the follow-up panel; below that they stack. Headers wrap; client-detail tabs can scroll horizontally. Forms usually cap at 42rem and pair fields at the small breakpoint. The login form caps at 24rem; its introduction panel appears at 64rem.
 
 ## Elevation & Depth
 

@@ -46,6 +46,7 @@ Clientes y su seguimiento. `/api/crm/*` reenvía a la misma ruta de FastAPI.
 | --- | --- | --- |
 | `customers` | `listCustomers`, `getCustomer`, `createCustomer`, `updateCustomer` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
 | `contacts` | `listContacts`, `createContact`, `updateContact`, `deactivateContact` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/contacts/{id}/deactivate` |
+| `services` | `listServices`, `createService`, `updateService`, `deactivateService` | `GET` y `POST` en la lista; `PATCH` por id; `POST` en `/services/{id}/deactivate` |
 | `interactions` | `listInteractions`, `createInteraction` | `GET` y `POST` en la lista |
 | `appointments` | `listAppointments`, `createAppointment`, `updateAppointmentStatus` | `GET` y `POST` en la lista; `PATCH` por id |
 | `tickets` | `listTickets`, `getTicket`, `createTicket`, `updateTicketStatus` | `GET` y `POST` en la lista; `GET` y `PATCH` por id |
@@ -66,8 +67,9 @@ El gateway responde 404 a cualquier otra operación. La lista vive en `applicati
 | `/clientes/[id]?tab=tickets` | `TicketPanel` | `TicketForm`, `TicketRow` |
 | `/clientes/[id]?tab=contactos` | `ContactPanel` | Filtros en la URL, `ContactForm`, `ContactRow` |
 | `/clientes/[id]/tickets/[ticketId]` | `TicketDetail` | Cambio de estado y `TicketComments` |
+| `/servicios` | `ServiceList` | `ServiceForm`, `ServiceRow` |
 
-Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets.
+Los cuatro paneles comparten `CreatePanel`, que abre y cierra el formulario y devuelve el foco. `AssigneeField` ofrece a todo el equipo activo en citas y tickets; en clientes, solo a los administradores. `ContactField` ofrece los contactos activos del cliente en interacciones, citas y tickets, y `ServiceField`, los servicios activos en tickets; ambos usan `RecordField`. Contactos y servicios comparten además `ActiveFilter`, `ActiveActions`, `useListFilters` y `useSavedFocus`.
 
 ### Reglas que refleja la interfaz
 
@@ -75,6 +77,7 @@ FastAPI es la autoridad; estas copias solo evitan ofrecer acciones que rechazar�
 
 - **Cliente archivado (`INACTIVE`):** no permite crear contactos, interacciones, citas ni tickets. Sí permite editar contactos y comentar tickets.
 - **Contacto desactivado:** no se ofrece en registros nuevos; los anteriores conservan su nombre. Desactivar pide confirmación y se puede revertir.
+- **Servicio:** lo gestiona solo un administrador. Desactivado, no se ofrece en tickets nuevos.
 - **Cita:** debe terminar después de empezar y tener responsable.
 - **Comentario:** siempre se envía como interno.
 - **Estados de un ticket:** `ticketTransitions`, en `domain/entities/ticket.ts`:
@@ -113,6 +116,7 @@ stateDiagram-v2
 | `src/lib/api/backend.ts` | Solo servidor: `backendFetch`, `isSameOrigin` y respuestas comunes |
 | `src/lib/auth/cookies.ts` | Solo servidor: guardar y borrar los tokens |
 | `src/hooks/` | `useResource` para cargar y `useMutation` para guardar |
+| `src/components/navigation.ts` | Secciones del menú; su prueba vigila `matcher` y `safeReturnPath` |
 | `src/components/app-shell.tsx` | Menú, usuario actual y cierre de sesión |
 | `src/components/ui/` | Componentes visuales; su estilo está en [DESIGN.md](../DESIGN.md) |
 
@@ -122,5 +126,6 @@ stateDiagram-v2
 | --- | --- |
 | `auth` | `tests/unit/auth/` |
 | `crm` | `tests/unit/crm/` |
+| Secciones del menú | `tests/unit/navigation.test.ts` |
 | Transporte y renovación | `tests/unit/lib/client.test.ts` |
 | Endpoints, cookies y gateway | `tests/integration/gateway.test.mjs` |

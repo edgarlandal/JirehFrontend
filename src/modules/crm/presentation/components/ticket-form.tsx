@@ -11,6 +11,7 @@ import { priorities } from "../labels";
 import { AssigneeField } from "./assignee-field";
 import { ContactField } from "./contact-field";
 import type { CreateFormProps } from "./create-panel";
+import { ServiceField } from "./service-field";
 
 export function TicketForm({
   customerId,
@@ -27,6 +28,7 @@ export function TicketForm({
       await crm.createTicket({
         customer_id: customerId,
         contact_id: textValue(form, "contact_id") || null,
+        service_id: textValue(form, "service_id") || null,
         subject: requiredText(form, "subject", "Asunto"),
         description: requiredText(form, "description", "Descripción"),
         priority: optionValue(form, "priority", priorities),
@@ -68,6 +70,7 @@ export function TicketForm({
             ))}
           </Select>
         </Field>
+        <ServiceField invalid={failure.fields.includes("service_id")} />
         <ContactField
           customerId={customerId}
           invalid={failure.fields.includes("contact_id")}

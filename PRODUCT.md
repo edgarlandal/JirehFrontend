@@ -21,7 +21,7 @@ Centralizar clientes, interacciones, citas, tickets y comentarios. El usuario co
 - Creadores y autores determinados por la API. Responsable obligatorio en citas y opcional en clientes y tickets, sujeto a permisos.
 - La API conserva autorización y reglas de negocio. No se altera el backend.
 - Código simple, legible y responsabilidades separadas; evitar abstracciones y dependencias innecesarias.
-- Usuarios normales acceden a clientes asignados; administradores gestionan todos. Todos pueden asignar citas y tickets a cualquier miembro activo, de quien solo ven el nombre; los datos de las cuentas son exclusivos de administradores.
+- Usuarios normales acceden a clientes asignados; administradores gestionan todos. Todos pueden asignar citas y tickets a cualquier miembro activo, de quien solo ven el nombre; los datos de las cuentas son exclusivos de administradores. El catálogo de servicios lo consultan todos y lo gestionan los administradores.
 
 ## Evidence on Hand
 
