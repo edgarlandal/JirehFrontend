@@ -1,15 +1,12 @@
 "use client";
 
 import { useCallback } from "react";
-import { Notice } from "@/components/ui/feedback";
-import { Field } from "@/components/ui/field";
-import { Select } from "@/components/ui/input";
-import { useResource } from "@/hooks/use-resource";
 import { loadAllPages } from "../../application/load-all-pages";
 import { useCrm } from "../hooks/use-crm";
 import { contactName } from "../labels";
+import { RecordField } from "./record-field";
 
-/** Optional contact for a new record. The API only accepts the active ones. */
+/** Contact for a new record. The API only accepts the active ones. */
 export function ContactField({
   customerId,
   invalid,
@@ -19,34 +16,28 @@ export function ContactField({
 }) {
   const crm = useCrm();
   const load = useCallback(
-    (signal: AbortSignal) =>
-      loadAllPages((offset) =>
+    async (signal: AbortSignal) => {
+      const contacts = await loadAllPages((offset) =>
         crm.listContacts(
           `customer_id=${customerId}&is_active=true&limit=100&offset=${offset}`,
           signal,
         ),
-      ),
+      );
+      return contacts.map((contact) => ({
+        id: contact.id,
+        label: contactName(contact),
+      }));
+    },
     [crm, customerId],
   );
-  const { data, loading, error, reload } = useResource(load);
   return (
-    <div className="space-y-3">
-      <Field label="Contacto (opcional)" invalid={invalid}>
-        <Select name="contact_id" defaultValue="" aria-busy={loading}>
-          <option value="">Sin contacto</option>
-          {data?.map((contact) => (
-            <option key={contact.id} value={contact.id}>
-              {contactName(contact)}
-            </option>
-          ))}
-        </Select>
-      </Field>
-      {loading && (
-        <p role="status" className="text-xs text-muted-foreground">
-          Cargando contactos…
-        </p>
-      )}
-      {error && <Notice onRetry={reload}>{error}</Notice>}
-    </div>
+    <RecordField
+      name="contact_id"
+      label="Contacto"
+      emptyLabel="Sin contacto"
+      loadingLabel="Cargando contactos…"
+      load={load}
+      invalid={invalid}
+    />
   );
 }

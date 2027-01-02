@@ -12,4 +12,5 @@ export interface CustomerInput {
 export interface Customer extends RecordDates, CustomerInput {
   assigned_to_id: string | null;
   created_by_id: string;
+  assigned_to_name: string | null;
 }

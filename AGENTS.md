@@ -305,7 +305,7 @@ Un cambio visual se comprueba en el navegador, a 390 px y a 1360 px de ancho, in
 3. Crea la estructura estándar: dominio y contratos, casos de uso y después el adaptador HTTP.
 4. Autoriza el recurso y sus métodos en `allowed-api-path.ts`, con su prueba.
 5. Construye la interfaz con sus cuatro estados: carga, error, vacío y contenido.
-6. Añade la ruta en `src/app/(dashboard)/`, con `metadata` y validación de parámetros. Si queda fuera de `/clientes`, inclúyela en el `matcher` de `src/middleware.ts`; si es una sección principal, añádela a `app-shell.tsx`.
+6. Añade la ruta en `src/app/(dashboard)/`, con `metadata` y validación de parámetros. Una sección principal se añade a `src/components/navigation.ts`, al `matcher` de `src/middleware.ts` y a `safeReturnPath`; una prueba falla si falta en alguno.
 7. Añade las pruebas que cumplan el criterio de [Pruebas](#pruebas) y actualiza la documentación afectada.
 
 ## Un cambio está terminado cuando

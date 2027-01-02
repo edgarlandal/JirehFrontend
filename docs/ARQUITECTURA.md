@@ -21,7 +21,7 @@ flowchart LR
   end
   api["FastAPI (JirehCRMApi)"]
 
-  ui -->|navega a /clientes| mw --> paginas
+  ui -->|navega a una pantalla| mw --> paginas
   ui -->|sesión| auth
   ui -->|datos del CRM| crm
   auth --> api
@@ -35,7 +35,7 @@ El navegador nunca llama a FastAPI ni recibe los tokens.
 ```text
 src/
 ├── app/                         # Next.js: páginas, layouts y endpoints
-│   ├── (dashboard)/clientes/    # pantallas del CRM
+│   ├── (dashboard)/             # pantallas del CRM
 │   ├── api/auth/                # endpoints de sesión
 │   ├── api/crm/[...path]/       # gateway del CRM hacia FastAPI
 │   ├── login/ y registro/
@@ -43,7 +43,7 @@ src/
 │   └── globals.css              # tokens de diseño
 ├── modules/
 │   ├── auth/                    # sesión, acceso y registro
-│   └── crm/                     # clientes, interacciones, citas y tickets
+│   └── crm/                     # clientes y su seguimiento, catálogo
 ├── components/                  # menú y componentes de shadcn/ui
 ├── hooks/                       # carga de datos y envío de formularios
 ├── lib/                         # transporte HTTP y cookies

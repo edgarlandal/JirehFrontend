@@ -6,7 +6,7 @@ Qué ocurre entre una acción de la persona y la respuesta de FastAPI. Las capas
 
 ```mermaid
 flowchart TD
-  a["Abre /clientes/..."] --> b{"middleware: ¿hay cookie jireh_refresh?"}
+  a["Abre una pantalla"] --> b{"middleware: ¿hay cookie jireh_refresh?"}
   b -->|No| l["/login?next=ruta"]
   b -->|Sí| c{"Layout: ¿sigue la cookie?"}
   c -->|No| l2["/login"]
@@ -35,7 +35,7 @@ sequenceDiagram
 
 - **Registro:** `/registro` valida con `parseRegistration` en el navegador y otra vez en el servidor. Después lleva a `/login?registered=1`; no inicia la sesión.
 - **Visitante con sesión activa:** `useGuestRedirect` lo saca de `/login` y `/registro`.
-- **Destino:** `safeReturnPath` solo acepta rutas conocidas de `/clientes`. Cualquier otra se sustituye por `/clientes`. Una pantalla nueva fuera de ese patrón debe añadirse ahí.
+- **Destino:** `safeReturnPath` solo acepta las rutas conocidas de `/clientes` y `/servicios`. Cualquier otra se sustituye por `/clientes`. Una pantalla nueva debe añadirse ahí.
 
 ## Cargar datos
 

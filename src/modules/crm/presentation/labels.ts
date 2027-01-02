@@ -4,7 +4,7 @@ export const customerStatuses = {
   INACTIVE: "Archivado",
 };
 export const customerTypes = { COMPANY: "Empresa", PERSON: "Persona" };
-export const contactStates = { true: "Activos", false: "Desactivados" };
+export const activeStates = { true: "Activos", false: "Desactivados" };
 export const channels = {
   CALL: "Llamada",
   EMAIL: "Correo",

@@ -3,7 +3,7 @@
 import { cn } from "@/lib/utils";
 import { useSession } from "@/modules/auth/client";
 import type { TicketComment } from "../../domain/entities/ticket-comment";
-import { formatDate } from "../labels";
+import { formatDate, memberName } from "../labels";
 
 export function TicketCommentItem({ comment }: { comment: TicketComment }) {
   const user = useSession();
@@ -18,9 +18,7 @@ export function TicketCommentItem({ comment }: { comment: TicketComment }) {
     >
       <div className="mb-2 flex flex-wrap items-center gap-3">
         <h3 className="text-sm font-medium">
-          {comment.author_user_id === user.id
-            ? `${user.firstname} ${user.lastname} (tú)`
-            : "Miembro del equipo"}
+          {memberName(comment.author_name, comment.author_user_id === user.id)}
         </h3>
         <time
           className="text-xs text-muted-foreground"

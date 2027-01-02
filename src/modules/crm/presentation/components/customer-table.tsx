@@ -25,6 +25,12 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
             >
               Tipo
             </th>
+            <th
+              scope="col"
+              className="hidden px-5 py-3 font-medium md:table-cell"
+            >
+              Responsable
+            </th>
             <th scope="col" className="px-5 py-3 font-medium">
               Estado
             </th>
@@ -59,11 +65,17 @@ export function CustomerTable({ customers }: { customers: Customer[] }) {
                       {customer.tax_id ??
                         "Sin identificador fiscal"}
                     </p>
+                    <p className="mt-1 break-words text-xs text-muted-foreground md:hidden">
+                      Responsable: {customer.assigned_to_name ?? "Sin asignar"}
+                    </p>
                   </div>
                 </div>
               </td>
               <td className="hidden px-5 py-4 text-muted-foreground sm:table-cell">
                 {customerTypes[customer.customer_type]}
+              </td>
+              <td className="hidden max-w-48 break-words px-5 py-4 text-muted-foreground md:table-cell">
+                {customer.assigned_to_name ?? "Sin asignar"}
               </td>
               <td className="px-5 py-4">
                 <StatusBadge value={customer.status}>

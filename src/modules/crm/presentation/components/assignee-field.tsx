@@ -13,11 +13,14 @@ import { memberName } from "../labels";
 
 export function AssigneeField({
   value,
+  valueName,
   required = false,
   customer = false,
   invalid,
 }: {
   value?: string | null;
+  /** Shown while the team loads, or when the assignee is inactive. */
+  valueName?: string | null;
   required?: boolean;
   customer?: boolean;
   invalid?: boolean;
@@ -49,7 +52,7 @@ export function AssigneeField({
     pinned.push(
       team.find((person) => person.id === value) ?? {
         id: value,
-        name: "Responsable actual",
+        name: valueName ?? "Responsable actual",
       },
     );
   const options = [

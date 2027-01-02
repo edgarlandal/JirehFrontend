@@ -11,6 +11,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
 import { useCrm } from "../hooks/use-crm";
+import { useListFilters } from "../hooks/use-list-filters";
 import { customerStatuses } from "../labels";
 import { CustomerTable } from "./customer-table";
 
@@ -18,23 +19,13 @@ export function CustomerList() {
   const crm = useCrm();
   const params = useSearchParams();
   const router = useRouter();
-  const search = (params.get("search") ?? "").slice(0, 255);
-  const requestedStatus = params.get("status") ?? "";
-  const status = Object.hasOwn(customerStatuses, requestedStatus)
-    ? requestedStatus
-    : "";
-  const requestedOffset = Number(params.get("offset"));
-  const offset =
-    Number.isSafeInteger(requestedOffset) && requestedOffset >= 0
-      ? requestedOffset
-      : 0;
-  const query = new URLSearchParams({ limit: "20", offset: String(offset) });
-  if (search) query.set("search", search);
-  if (status) query.set("status", status);
-  const queryString = query.toString();
+  const { search, state: status, offset, query } = useListFilters(
+    "status",
+    customerStatuses,
+  );
   const load = useCallback(
-    (signal: AbortSignal) => crm.listCustomers(queryString, signal),
-    [crm, queryString],
+    (signal: AbortSignal) => crm.listCustomers(query, signal),
+    [crm, query],
   );
   const { data, loading, error, reload } = useResource(load);
 

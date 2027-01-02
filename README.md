@@ -1,6 +1,6 @@
 # Jireh CRM
 
-Interfaz web de un CRM interno: clientes, contactos, interacciones, citas, tickets y comentarios, con registro e inicio de sesión. Está hecha con Next.js 15, TypeScript, Tailwind CSS y shadcn/ui, y consume la API `JirehCRMApi`, dueña de los datos y los permisos.
+Interfaz web de un CRM interno: clientes, contactos, interacciones, citas, tickets, comentarios y catálogo de servicios, con registro e inicio de sesión. Está hecha con Next.js 15, TypeScript, Tailwind CSS y shadcn/ui, y consume la API `JirehCRMApi`, dueña de los datos y los permisos.
 
 ## Instalar y ejecutar
 
@@ -56,11 +56,12 @@ npm run test:integration # después de compilar
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas, tickets y contactos |
 | `/clientes/[id]/tickets/[ticketId]` | Detalle, cambio de estado y comentarios internos |
+| `/servicios` | Catálogo: búsqueda, filtro por estado y, para administradores, gestión |
 
 - Un cliente archivado conserva su historial y admite comentarios en sus tickets. Hay que reactivarlo para crear registros nuevos.
 - Un contacto desactivado conserva su historial, pero no se puede elegir en registros nuevos.
 - Cualquier miembro asigna citas y tickets a otro miembro activo, sin que eso le dé acceso al cliente. Solo un administrador cambia el responsable de un cliente.
-- Los comentarios de otras personas aparecen como «Miembro del equipo», porque la API no entrega el nombre de su autor.
+- Todos consultan el catálogo de servicios; solo un administrador lo gestiona. Un servicio desactivado no se ofrece en tickets nuevos.
 
 ## Sesión
 

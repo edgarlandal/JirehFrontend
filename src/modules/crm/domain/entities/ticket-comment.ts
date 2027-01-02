@@ -7,4 +7,5 @@ export interface TicketCommentInput {
 }
 export interface TicketComment extends RecordDates, TicketCommentInput {
   author_user_id: string;
+  author_name: string;
 }

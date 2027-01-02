@@ -1,15 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { Users, LogOut } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { LogOut } from "lucide-react";
 import { useAuth, useSession } from "@/modules/auth/client";
 import { useMutation } from "@/hooks/use-mutation";
+import { cn } from "@/lib/utils";
+import { sections } from "./navigation";
 import { Brand } from "./ui/brand";
 import { Button } from "./ui/button";
 import { Notice } from "./ui/feedback";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const user = useSession();
+  const pathname = usePathname();
   const { signOut } = useAuth();
   const { run, pending, error } = useMutation();
   function logout() {
@@ -36,18 +40,33 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
         <nav
           aria-label="Navegación principal"
-          className="ml-auto lg:mt-10 lg:ml-0"
+          className="order-last -mb-3 w-full overflow-x-auto lg:order-none lg:mt-10 lg:mb-0"
         >
-          <Link
-            href="/clientes"
-            aria-current="page"
-            className="flex min-h-11 items-center gap-3 border-b-3 border-brand-orange px-3 text-sm font-medium lg:border-b-0 lg:border-l-4 lg:bg-white/10 lg:px-5"
-          >
-            <Users size={18} aria-hidden="true" />
-            Clientes
-          </Link>
+          <ul className="flex lg:block">
+            {sections.map(({ href, label, icon: Icon }) => {
+              const current =
+                pathname === href || pathname.startsWith(`${href}/`);
+              return (
+                <li key={href} className="shrink-0">
+                  <Link
+                    href={href}
+                    aria-current={current ? "page" : undefined}
+                    className={cn(
+                      "flex min-h-11 items-center gap-3 border-b-3 px-3 text-sm font-medium -outline-offset-2 lg:border-b-0 lg:border-l-4 lg:px-5",
+                      current
+                        ? "border-brand-orange lg:bg-white/10"
+                        : "border-transparent hover:bg-white/10",
+                    )}
+                  >
+                    <Icon size={18} aria-hidden="true" />
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </nav>
-        <div className="flex items-center lg:mt-auto lg:block lg:border-t lg:border-white/15 lg:px-6 lg:pt-6">
+        <div className="ml-auto flex items-center lg:mt-auto lg:ml-0 lg:block lg:border-t lg:border-white/15 lg:px-6 lg:pt-6">
           <div className="hidden min-w-0 lg:block">
             <p className="truncate text-sm font-medium">
               {user.firstname} {user.lastname}
@@ -70,7 +89,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Button>
         </div>
         {error && (
-          <div className="mt-3 w-full lg:px-4">
+          <div className="order-last mt-6 w-full lg:mt-3 lg:px-4">
             <Notice>{error}</Notice>
           </div>
         )}

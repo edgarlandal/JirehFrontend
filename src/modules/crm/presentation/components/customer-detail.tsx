@@ -111,6 +111,14 @@ export function CustomerDetail({ id }: { id: string }) {
                       {customer.tax_id ?? "Sin registrar"}
                     </p>
                   </div>
+                  <div>
+                    <p className="mb-2 text-xs text-muted-foreground">
+                      Responsable
+                    </p>
+                    <p className="break-words text-sm">
+                      {customer.assigned_to_name ?? "Sin asignar"}
+                    </p>
+                  </div>
                   {customer.notes && (
                     <div className="sm:col-span-2 xl:col-span-1">
                       <p className="mb-2 text-xs text-muted-foreground">
