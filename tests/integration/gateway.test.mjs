@@ -18,6 +18,7 @@ let access = "access-initial";
 let refresh = "refresh-initial";
 let unavailable = false;
 let inactive = false;
+let deletionError = null;
 let lastUpstreamRequest;
 let next;
 let logs = "";
@@ -81,6 +82,11 @@ const upstream = createServer(async (request, response) => {
   if (request.headers.authorization !== `Bearer ${access}`)
     return reply(401, { detail: "Invalid token" });
   if (inactive) return reply(400, { detail: "User inactive o disabled" });
+  if (request.url === "/api/v1/users/me" && request.method === "DELETE") {
+    if (deletionError) return reply(...deletionError);
+    response.writeHead(204);
+    return response.end();
+  }
   if (request.url === "/api/v1/users/me") return reply(200, user);
   if (request.method === "PATCH" && "assigned_to_id" in JSON.parse(body))
     return reply(403, { detail: "Insufficient permissions" });
@@ -341,6 +347,64 @@ test("a deactivated account is rejected as an ended session", async () => {
   } finally {
     inactive = false;
   }
+});
+
+test("a person only changes their own names, and only from this origin", async () => {
+  const cookies = cookieHeader(await login());
+  const update = (body, headers = {}) =>
+    fetch(`${origin}/api/auth/profile`, {
+      method: "PATCH",
+      headers: { Origin: origin, Cookie: cookies, ...headers },
+      body: JSON.stringify(body),
+    });
+  const valid = { firstname: " Ana ", lastname: "Pérez" };
+  lastUpstreamRequest = undefined;
+  assert.equal((await update(valid, { Origin: "https://evil.example" })).status, 403);
+  assert.equal((await update(valid, { Cookie: "" })).status, 401);
+  for (const body of [null, {}, { ...valid, lastname: " " }, { ...valid, firstname: 1 }])
+    assert.equal((await update(body)).status, 422);
+  assert.equal(lastUpstreamRequest, undefined);
+
+  const response = await update({ ...valid, role: "admin", email: "x@example.com" });
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { success: true });
+  assert.equal(lastUpstreamRequest.method, "PATCH");
+  assert.equal(lastUpstreamRequest.url, "/api/v1/users/me");
+  assert.equal(lastUpstreamRequest.authorization, `Bearer ${access}`);
+  assert.deepEqual(JSON.parse(lastUpstreamRequest.body), { firstname: "Ana", lastname: "Pérez" });
+});
+
+test("deleting the account only ends the session when the API confirms it", async () => {
+  const cookies = cookieHeader(await login());
+  const remove = (from = origin) =>
+    fetch(`${origin}/api/auth/profile`, {
+      method: "DELETE",
+      headers: { Origin: from, Cookie: cookies },
+    });
+  lastUpstreamRequest = undefined;
+  assert.equal((await remove("https://evil.example")).status, 403);
+  assert.equal(lastUpstreamRequest, undefined);
+  try {
+    for (const [status, detail] of [
+      [409, "User has CRM history and can only be deactivated"],
+      [403, "Operation not permitted: insfficient privileges"],
+      [503, "Offline for test"],
+    ]) {
+      deletionError = [status, { detail }];
+      const response = await remove();
+      assert.equal(response.status, status);
+      assert.equal(response.headers.getSetCookie().length, 0);
+      const { message } = await response.json();
+      assert.ok(message && !message.includes(detail));
+    }
+  } finally {
+    deletionError = null;
+  }
+  const response = await remove();
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.getSetCookie().length, 2);
+  for (const cookie of response.headers.getSetCookie())
+    assert.match(cookie, /expires=Thu, 01 Jan 1970/i);
 });
 
 test("expired access is rejected and refresh replaces both cookies", async () => {

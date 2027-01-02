@@ -15,13 +15,15 @@ import type { CreateFormProps } from "./create-panel";
 
 export function InteractionForm({
   customerId,
-  interaction,
+  interaction: current,
   onSaved,
   onCancel,
   onReload,
 }: CreateFormProps & { customerId: string; interaction?: Interaction }) {
   const crm = useCrm();
   const { run, pending, ...failure } = useMutation();
+  // A reload behind the form must not hide that someone else changed the record.
+  const [interaction] = useState(current);
   const [initialDate] = useState(() =>
     localDateTime(interaction && new Date(interaction.occurred_at)),
   );

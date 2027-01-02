@@ -19,10 +19,11 @@ const statusMessages: Record<number, string> = {
 const knownErrors = new Map<string, { message: string; field?: string; status?: number }>([
   // The API answers 400 here; 401 lets the browser close the session.
   ["User inactive o disabled", { message: "Tu sesión terminó. Vuelve a ingresar.", status: 401 }],
+  ["Record was modified", { message: "Otra persona modificó este registro." }],
   ["Email is registerd", { message: "Ese correo ya está registrado.", field: "email" }],
   ["Reactivate the customer before adding resources", { message: "El cliente está archivado. Reactívalo para crear registros." }],
   ["At least one active administrator must remain", { message: "Debe quedar al menos un administrador activo." }],
-  ["User has CRM history and can only be deactivated", { message: "Esta cuenta tiene historial y solo puede desactivarse." }],
+  ["User has CRM history and can only be deactivated", { message: "Esta cuenta tiene historial y no se puede eliminar. Un administrador puede desactivarla." }],
   ["Assigned user not found", { message: "No encontramos al responsable. Elige a otra persona.", field: "assigned_to_id" }],
   ["Assigned user must be active", { message: "El responsable ya no está activo. Elige a otra persona.", field: "assigned_to_id" }],
   ["Contact must belong to this customer", { message: "El contacto no pertenece a este cliente.", field: "contact_id" }],

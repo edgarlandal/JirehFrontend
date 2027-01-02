@@ -50,7 +50,7 @@ export function CustomerActions({
               if (!archived) dialog.current?.showModal();
               else
                 void run(async () => {
-                  await crm.reactivateCustomer(customer.id);
+                  await crm.reactivateCustomer(customer);
                   onSaved("Cliente reactivado.");
                 });
             }}

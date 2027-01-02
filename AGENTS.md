@@ -22,7 +22,7 @@ Escribir más código está justificado cuando protege la información, evita qu
 Pregunta y espera una respuesta afirmativa antes de:
 
 - **Hacer `git commit` o `git push`**, y también merge, rebase, tags o pull requests. Deja los cambios en el árbol de trabajo y resume qué modificaste. Cada autorización vale solo para lo que se pidió.
-  Al terminar una etapa o tarea, propón el mensaje de commit en inglés con formato `tipo: resumen` y espera la revisión.
+  Al terminar una etapa o tarea, propón el mensaje de commit en inglés con formato `tipo: resumen` y espera la revisión. No añadas líneas de atribución a herramientas de IA, como `Co-Authored-By: Claude …`, en commits ni pull requests.
 - Añadir o sustituir una dependencia o tecnología. Los componentes de shadcn/ui siguen [su propia regla](#shadcnui).
 - Modificar `../JirehCRMApi` o depender de un endpoint o campo que la API todavía no ofrece.
 - Cambiar rutas públicas de la aplicación, cookies o el flujo de sesión.

@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LogOut } from "lucide-react";
-import { useAuth, useSession } from "@/modules/auth/client";
+import { CircleUserRound, LogOut } from "lucide-react";
+import { roles, useAuth, useSession } from "@/modules/auth/client";
 import { useMutation } from "@/hooks/use-mutation";
 import { cn } from "@/lib/utils";
 import { sections } from "./navigation";
@@ -73,12 +73,28 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </p>
             <p className="mt-1 truncate text-xs text-white/75">{user.email}</p>
             <p className="mt-1 text-xs text-white/75">
-              {user.role === "admin" ? "Administrador" : "Miembro del equipo"}
+              {roles[user.role]}
             </p>
           </div>
           <Button
+            asChild
             variant="ghost"
-            className="h-11 hover:bg-white/10 hover:text-white lg:mt-4 lg:-ml-3 lg:w-full lg:justify-start"
+            className={cn(
+              "h-11 hover:bg-white/10 hover:text-white lg:mt-4 lg:-ml-3 lg:w-full lg:justify-start",
+              pathname === "/perfil" && "bg-white/10",
+            )}
+          >
+            <Link
+              href="/perfil"
+              aria-current={pathname === "/perfil" ? "page" : undefined}
+            >
+              <CircleUserRound size={16} aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">Mi perfil</span>
+            </Link>
+          </Button>
+          <Button
+            variant="ghost"
+            className="h-11 hover:bg-white/10 hover:text-white lg:-ml-3 lg:w-full lg:justify-start"
             disabled={pending}
             onClick={logout}
           >

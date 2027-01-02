@@ -35,7 +35,7 @@ sequenceDiagram
 
 - **Registro:** `/registro` valida con `parseRegistration` en el navegador y otra vez en el servidor. Después lleva a `/login?registered=1`; no inicia la sesión.
 - **Visitante con sesión activa:** `useGuestRedirect` lo saca de `/login` y `/registro`.
-- **Destino:** `safeReturnPath` solo acepta las rutas conocidas de `/clientes` y `/servicios`. Cualquier otra se sustituye por `/clientes`. Una pantalla nueva debe añadirse ahí.
+- **Destino:** `safeReturnPath` solo acepta `/perfil` y las rutas conocidas de `/clientes` y `/servicios`. Cualquier otra se sustituye por `/clientes`. Una pantalla nueva debe añadirse ahí.
 
 ## Cargar datos
 
@@ -63,10 +63,12 @@ sequenceDiagram
 
 1. El formulario lee los campos con `form-values.ts` y llama al caso de uso dentro de `run`, de `useMutation`.
 2. `useMutation` ignora un segundo envío mientras el primero sigue pendiente.
-3. Al editar un cliente solo se envían los campos modificados (`changedFields`); sin cambios, no se llama a la API. Así, un responsable ya inactivo no impide corregir otro dato.
+3. Al editar solo se envían los campos modificados y `expected_updated_at` (`saveChanges`); sin cambios, no se llama a la API. Así, un responsable ya inactivo no impide corregir otro dato.
 4. El gateway comprueba además que el origen sea el de la aplicación y reenvía el cuerpo. FastAPI valida, autoriza y guarda. Una respuesta sin contenido (204) cuenta como éxito.
 5. Si sale bien, se muestra la confirmación y se recargan los datos desde la API. Al crear un cliente se abre su ficha.
 6. Si falla, el formulario conserva lo escrito y muestra el error.
+
+**Edición simultánea:** `expected_updated_at` es el `updated_at` exacto del registro con el que se abrió el formulario. Si alguien lo guardó después, FastAPI responde 409 y se avisa: «Otra persona modificó este registro». Archivar y desactivar no lo envían.
 
 **Conflicto (409):** en los formularios y cambios de estado que usan `SaveError`, el aviso ofrece «Recargar» y advierte que se perderá lo no guardado. El alta de cliente y los comentarios solo muestran el mensaje.
 
@@ -98,6 +100,11 @@ sequenceDiagram
 ## Cerrar sesión
 
 `/api/auth/logout` pide a FastAPI revocar el refresh token y borra las cookies aunque la API no responda. En ese caso devuelve `revoked: false` y la aplicación abre `/login?logout=local`, que avisa de que la sesión solo se cerró en ese navegador.
+
+## Perfil y baja
+
+- **Editar el perfil:** `/api/auth/profile` solo reenvía nombre y apellidos. Después se recarga la sesión con `useReloadSession`, así que el menú cambia sin recargar la página.
+- **Eliminar la cuenta:** renueva la sesión si hace falta y pide la baja dentro de `withSessionLock`. Las cookies se borran solo si FastAPI la confirma, y se abre `/login?deleted=1`. Con historial, FastAPI responde 409 y la sesión sigue abierta.
 
 ## Errores
 

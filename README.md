@@ -57,6 +57,7 @@ npm run test:integration # después de compilar
 | `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas, tickets y contactos |
 | `/clientes/[id]/tickets/[ticketId]` | Detalle, edición, cambio de estado y comentarios del equipo |
 | `/servicios` | Catálogo: búsqueda, filtro por estado y, para administradores, gestión |
+| `/perfil` | Edición del nombre y los apellidos y, para quien no es administrador, baja de la cuenta |
 
 - Un cliente archivado conserva su historial y admite comentarios en sus tickets. Hay que reactivarlo para crear registros nuevos.
 - Un contacto desactivado conserva su historial, pero no se puede elegir en registros nuevos.

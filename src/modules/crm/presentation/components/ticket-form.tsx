@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { SaveError } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
@@ -16,13 +17,15 @@ import { ServiceField } from "./service-field";
 
 export function TicketForm({
   customerId,
-  ticket,
+  ticket: current,
   onSaved,
   onCancel,
   onReload,
 }: CreateFormProps & { customerId: string; ticket?: Ticket }) {
   const crm = useCrm();
   const { run, pending, ...failure } = useMutation();
+  // A reload behind the form must not hide that someone else changed the record.
+  const [ticket] = useState(current);
   const title = ticket ? "Editar ticket" : "Nuevo ticket";
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

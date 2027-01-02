@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useSession } from "@/modules/auth/client";
@@ -15,7 +16,7 @@ import { customerTypes, openCustomerStatuses } from "../labels";
 import { optionValue, requiredText, textValue } from "../form-values";
 
 export function CustomerForm({
-  customer,
+  customer: current,
   onSaved,
   onCancel,
   onReload,
@@ -29,6 +30,8 @@ export function CustomerForm({
   const user = useSession();
   const router = useRouter();
   const { run, pending, ...failure } = useMutation();
+  // A reload behind the form must not hide that someone else changed the record.
+  const [customer] = useState(current);
   const archived = customer?.status === "INACTIVE";
   function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();

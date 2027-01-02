@@ -7,6 +7,7 @@ test("a known business error explains itself and names its field", () => {
     message: "El responsable ya no está activo. Elige a otra persona.",
     fields: ["assigned_to_id"],
   });
+  expect(translateBackendError(409, { detail: "Record was modified" }).message).toBe("Otra persona modificó este registro.");
   expect(translateBackendError(409, { detail: "Cannot transition from OPEN to CLOSED" }).message).toMatch(/cambió de estado/);
 });
 

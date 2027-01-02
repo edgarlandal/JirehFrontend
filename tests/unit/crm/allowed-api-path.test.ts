@@ -64,7 +64,7 @@ test("gateway allows every operation the screens use", async () => {
     createCustomer: [{} as never],
     updateCustomer: [{ id } as never, { name: "Cliente" } as never],
     archiveCustomer: [id],
-    reactivateCustomer: [id],
+    reactivateCustomer: [{ id } as never],
     listContacts: [`customer_id=${id}`],
     createContact: [{} as never],
     updateContact: [{ id } as never, { firstname: "Ana" }],
