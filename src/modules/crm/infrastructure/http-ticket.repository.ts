@@ -6,20 +6,17 @@ import type { TicketRepository } from "../domain/repositories/ticket.repository"
 const base = "/api/crm/tickets";
 
 export const httpTicketRepository: TicketRepository = {
-  list: (customerId, offset, signal) =>
-    request<Page<Ticket>>(
-      `${base}?customer_id=${customerId}&limit=20&offset=${offset}`,
-      { signal },
-    ),
+  list: (query, signal) =>
+    request<Page<Ticket>>(`${base}?${query}`, { signal }),
   get: (id, signal) => request<Ticket>(`${base}/${id}`, { signal }),
   create: (data) =>
     request<Ticket>(base, {
       method: "POST",
       body: JSON.stringify(data),
     }),
-  updateStatus: (id, status) =>
+  update: (id, data) =>
     request<Ticket>(`${base}/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ status }),
+      body: JSON.stringify(data),
     }),
 };
