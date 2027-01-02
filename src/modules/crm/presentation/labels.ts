@@ -4,6 +4,7 @@ export const customerStatuses = {
   INACTIVE: "Archivado",
 };
 export const customerTypes = { COMPANY: "Empresa", PERSON: "Persona" };
+export const contactStates = { true: "Activos", false: "Desactivados" };
 export const channels = {
   CALL: "Llamada",
   EMAIL: "Correo",
@@ -42,4 +43,12 @@ export function localDateTime() {
   const now = new Date();
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000);
   return local.toISOString().slice(0, 16);
+}
+
+export function contactName(contact: { firstname: string; lastname: string | null }) {
+  return [contact.firstname, contact.lastname].filter(Boolean).join(" ");
+}
+
+export function memberName(name: string, isSelf: boolean) {
+  return isSelf ? `${name} (tú)` : name;
 }

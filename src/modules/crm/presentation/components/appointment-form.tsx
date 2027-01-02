@@ -8,6 +8,7 @@ import { useMutation } from "@/hooks/use-mutation";
 import { dateValue, requiredText, textValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { AssigneeField } from "./assignee-field";
+import { ContactField } from "./contact-field";
 import type { CreateFormProps } from "./create-panel";
 
 export function AppointmentForm({
@@ -30,6 +31,7 @@ export function AppointmentForm({
         );
       await crm.createAppointment({
         customer_id: customerId,
+        contact_id: textValue(form, "contact_id") || null,
         title: requiredText(form, "title", "Título"),
         assigned_to_id: requiredText(form, "assigned_to_id", "Responsable"),
         starts_at: startsAt,
@@ -66,6 +68,10 @@ export function AppointmentForm({
             <Input name="ends_at" type="datetime-local" required />
           </Field>
         </div>
+        <ContactField
+          customerId={customerId}
+          invalid={failure.fields.includes("contact_id")}
+        />
         <AssigneeField
           required
           invalid={failure.fields.includes("assigned_to_id")}

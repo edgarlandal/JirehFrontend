@@ -16,10 +16,11 @@ import { PageHeader } from "@/components/ui/page-header";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useMutation } from "@/hooks/use-mutation";
 import { useResource } from "@/hooks/use-resource";
+import { useSession } from "@/modules/auth/client";
 import { ticketTransitions } from "../../domain/entities/ticket";
 import { optionValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
-import { formatDate, priorities, ticketStatuses } from "../labels";
+import { formatDate, memberName, priorities, ticketStatuses } from "../labels";
 import { TicketComments } from "./ticket-comments";
 
 export function TicketDetail({
@@ -30,6 +31,7 @@ export function TicketDetail({
   ticketId: string;
 }) {
   const crm = useCrm();
+  const user = useSession();
   const load = useCallback(
     async (signal: AbortSignal) => {
       const ticket = await crm.getTicket(ticketId, signal);
@@ -60,7 +62,7 @@ export function TicketDetail({
           <>
             <PageHeader
               title={ticket.subject}
-              description={`Creado el ${formatDate(ticket.created_at)}`}
+              description={`Creado por ${memberName(ticket.created_by_name, ticket.created_by_id === user.id)} el ${formatDate(ticket.created_at)}`}
             />
             <div className="mb-8 rounded-xl border bg-card p-5 sm:p-6">
               <div className="mb-5 flex flex-wrap gap-3">
@@ -74,6 +76,31 @@ export function TicketDetail({
               <p className="mb-6 max-w-prose whitespace-pre-wrap break-words text-sm leading-7">
                 {ticket.description}
               </p>
+              <dl className="mb-6 flex flex-wrap gap-x-8 gap-y-4 text-sm">
+                {[
+                  [
+                    "Responsable",
+                    ticket.assigned_to_name
+                      ? memberName(
+                          ticket.assigned_to_name,
+                          ticket.assigned_to_id === user.id,
+                        )
+                      : "Sin asignar",
+                  ],
+                  ["Contacto", ticket.contact_name],
+                  ["Servicio", ticket.service_name],
+                ].map(
+                  ([label, value]) =>
+                    value && (
+                      <div key={label} className="min-w-0">
+                        <dt className="mb-1 text-xs text-muted-foreground">
+                          {label}
+                        </dt>
+                        <dd className="break-words">{value}</dd>
+                      </div>
+                    ),
+                )}
+              </dl>
               <form
                 onSubmit={(event) => {
                   event.preventDefault();

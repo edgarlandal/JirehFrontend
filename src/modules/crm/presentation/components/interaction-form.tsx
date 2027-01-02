@@ -6,9 +6,10 @@ import { SaveError } from "@/components/ui/feedback";
 import { Field } from "@/components/ui/field";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { useMutation } from "@/hooks/use-mutation";
-import { dateValue, optionValue, requiredText } from "../form-values";
+import { dateValue, optionValue, requiredText, textValue } from "../form-values";
 import { useCrm } from "../hooks/use-crm";
 import { channels, localDateTime } from "../labels";
+import { ContactField } from "./contact-field";
 import type { CreateFormProps } from "./create-panel";
 
 export function InteractionForm({
@@ -26,6 +27,7 @@ export function InteractionForm({
     void run(async () => {
       await crm.createInteraction({
         customer_id: customerId,
+        contact_id: textValue(form, "contact_id") || null,
         channel: optionValue(form, "channel", channels),
         summary: requiredText(form, "summary", "Resumen"),
         occurred_at: dateValue(form, "occurred_at"),
@@ -64,6 +66,10 @@ export function InteractionForm({
             />
           </Field>
         </div>
+        <ContactField
+          customerId={customerId}
+          invalid={failure.fields.includes("contact_id")}
+        />
         <Field label="Resumen" invalid={failure.fields.includes("summary")}>
           <Textarea
             name="summary"

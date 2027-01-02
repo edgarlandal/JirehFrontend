@@ -9,6 +9,10 @@ afterEach(() => vi.unstubAllGlobals());
 test.each([
   ["/customers", ["GET", "POST"]],
   [`/customers/${id}`, ["GET", "PATCH"]],
+  ["/contacts", ["GET", "POST"]],
+  [`/contacts/${id}`, ["PATCH"]],
+  [`/contacts/${id}/deactivate`, ["POST"]],
+  ["/contacts/deactivate", []],
   ["/interactions", ["GET", "POST"]],
   [`/interactions/${id}`, []],
   ["/appointments", ["GET", "POST"]],
@@ -17,8 +21,10 @@ test.each([
   [`/tickets/${id}`, ["GET", "PATCH"]],
   ["/ticket-comments", ["GET", "POST"]],
   [`/ticket-comments/${id}`, []],
-  ["/admin", ["GET"]],
-  [`/admin/${id}`, []],
+  ["/users/assignable", ["GET"]],
+  ["/users", []],
+  ["/users/me", []],
+  ["/admin", []],
 ])("gateway allows only the operations in use on %s", (path, allowed) => {
   const methods = ["GET", "POST", "PATCH", "PUT", "DELETE"];
   expect(methods.filter((method) => isAllowedApiPath(path, method))).toEqual(allowed);
@@ -26,8 +32,8 @@ test.each([
 
 test.each([
   ["/auth/register", "POST"],
-  ["/users/me", "GET"],
-  ["/contacts", "GET"],
+  [`/contacts/${id}/activate`, "POST"],
+  [`/contacts/${id}/deactivate/${id}`, "POST"],
   [`/customers/${id}/archive`, "POST"],
   [`/customers/${id}/unknown`, "GET"],
   [`/customers/${id}/${id}`, "GET"],
@@ -53,6 +59,10 @@ test("gateway allows every operation the screens use", async () => {
     getCustomer: [id],
     createCustomer: [{} as never],
     updateCustomer: [{ id } as never, { name: "Cliente" } as never],
+    listContacts: [`customer_id=${id}`],
+    createContact: [{} as never],
+    updateContact: [{ id } as never, { firstname: "Ana" }],
+    deactivateContact: [id],
     listInteractions: [id, 0],
     createInteraction: [{} as never],
     listAppointments: [id, 0],
@@ -64,7 +74,7 @@ test("gateway allows every operation the screens use", async () => {
     updateTicketStatus: [id, "RESOLVED"],
     listTicketComments: [id, 0],
     addTicketComment: [id, "Nota"],
-    listUsers: [0],
+    listAssignableUsers: [0],
   };
   for (const [name, values] of Object.entries(args))
     await (crm[name as keyof typeof crm] as (...input: unknown[]) => Promise<unknown>)(...values);

@@ -1,8 +1,9 @@
 "use client";
 
 import { Mail, MessageCircle, Phone, StickyNote, Users, type LucideIcon } from "lucide-react";
+import { useSession } from "@/modules/auth/client";
 import type { Channel, Interaction } from "../../domain/entities/interaction";
-import { channels, formatDate } from "../labels";
+import { channels, formatDate, memberName } from "../labels";
 
 const channelIcons: Record<Channel, LucideIcon> = {
   CALL: Phone,
@@ -13,6 +14,7 @@ const channelIcons: Record<Channel, LucideIcon> = {
 };
 
 export function InteractionItem({ interaction }: { interaction: Interaction }) {
+  const user = useSession();
   const Icon = channelIcons[interaction.channel];
   return (
     <li className="group relative pb-7 pl-13">
@@ -39,6 +41,14 @@ export function InteractionItem({ interaction }: { interaction: Interaction }) {
       </div>
       <p className="max-w-prose whitespace-pre-wrap break-words text-sm leading-6">
         {interaction.summary}
+      </p>
+      <p className="mt-2 break-words text-xs text-muted-foreground">
+        Registrada por{" "}
+        {memberName(
+          interaction.created_by_name,
+          interaction.created_by_id === user.id,
+        )}
+        {interaction.contact_name && ` · Contacto: ${interaction.contact_name}`}
       </p>
     </li>
   );

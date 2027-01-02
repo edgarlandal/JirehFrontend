@@ -167,7 +167,7 @@ Buttons retain the scaffold's primary, outline, secondary, destructive, ghost an
 
 Inputs and native selects share a 44px minimum height, medium radius and one-pixel border. Textareas resize vertically with a 112px minimum height. Focus changes the border and adds a two-pixel outline; disabled fields halve opacity. Labels remain outside the field.
 
-Status badges pair small medium-weight text with lightly tinted backgrounds. Client navigation marks the active row with an orange bar; detail navigation uses an orange bottom border. Inline forms are off-white containers with 20px padding inside white panels. Interactions are a timeline with one icon per channel, appointments lead with a navy date block, and ticket comments read as a conversation with the user's own on the right. Other lists use separators rather than individual cards. Loading skeleton pulses respect reduced-motion preference; there is no decorative motion.
+Status badges pair small medium-weight text with lightly tinted backgrounds. Client navigation marks the active row with an orange bar; detail navigation uses an orange bottom border. Inline forms are off-white containers with 20px padding inside white panels. Interactions are a timeline with one icon per channel, appointments lead with a navy date block, and ticket comments read as a conversation with the user's own on the right. Other lists use separators rather than individual cards. Confirmations use ConfirmDialog, a centered native dialog over a translucent navy backdrop, and only precede actions that take something away. Loading skeleton pulses respect reduced-motion preference; there is no decorative motion.
 
 ## Do's and Don'ts
 

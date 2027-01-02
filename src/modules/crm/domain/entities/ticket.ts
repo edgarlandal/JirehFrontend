@@ -9,6 +9,7 @@ export type TicketStatus =
 export type Priority = "LOW" | "NORMAL" | "HIGH" | "URGENT";
 export interface TicketInput {
   customer_id: string;
+  contact_id: string | null;
   subject: string;
   description: string;
   priority: Priority;
@@ -17,6 +18,14 @@ export interface TicketInput {
 export interface Ticket extends RecordDates, TicketInput {
   status: TicketStatus;
   created_by_id: string;
+  service_id: string | null;
+  resolved_at: string | null;
+  closed_at: string | null;
+  customer_name: string;
+  contact_name: string | null;
+  service_name: string | null;
+  assigned_to_name: string | null;
+  created_by_name: string;
 }
 
 // Mirrors the backend's allowed transitions; the API still validates each change.
