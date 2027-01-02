@@ -70,7 +70,7 @@ sequenceDiagram
 
 **Edición simultánea:** `expected_updated_at` es el `updated_at` exacto del registro con el que se abrió el formulario. Si alguien lo guardó después, FastAPI responde 409 y se avisa: «Otra persona modificó este registro». Archivar y desactivar no lo envían.
 
-**Conflicto (409):** en los formularios y cambios de estado que usan `SaveError`, el aviso ofrece «Recargar» y advierte que se perderá lo no guardado. El alta de cliente y los comentarios solo muestran el mensaje.
+**Conflicto (409):** en los formularios y cambios de estado que usan `SaveError`, el aviso ofrece «Recargar» y advierte que se perderá lo no guardado. El alta de cliente y la de comentarios solo muestran el mensaje.
 
 ## Renovar la sesión
 

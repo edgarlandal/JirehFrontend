@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { EmptyState, Loading, Notice } from "@/components/ui/feedback";
+import {
+  EmptyState,
+  Loading,
+  Notice,
+  SuccessMessage,
+} from "@/components/ui/feedback";
 import { Pagination } from "@/components/ui/pagination";
 import { useResource } from "@/hooks/use-resource";
 import { useCrm } from "../hooks/use-crm";
@@ -11,6 +16,7 @@ import { TicketCommentItem } from "./ticket-comment-item";
 export function TicketComments({ ticketId }: { ticketId: string }) {
   const crm = useCrm();
   const [offset, setOffset] = useState(0);
+  const [message, setMessage] = useState("");
   const load = useCallback(
     (signal: AbortSignal) => crm.listTicketComments(ticketId, offset, signal),
     [crm, ticketId, offset],
@@ -26,10 +32,12 @@ export function TicketComments({ ticketId }: { ticketId: string }) {
       <TicketCommentForm
         ticketId={ticketId}
         onSaved={() => {
+          setMessage("");
           setOffset(0);
           reload();
         }}
       />
+      <SuccessMessage className="mb-4">{message}</SuccessMessage>
       {loading ? (
         <Loading />
       ) : error ? (
@@ -45,14 +53,25 @@ export function TicketComments({ ticketId }: { ticketId: string }) {
             ) : (
               <ol className="space-y-4 border-t py-6">
                 {data.items.map((comment) => (
-                  <TicketCommentItem key={comment.id} comment={comment} />
+                  <TicketCommentItem
+                    key={comment.id}
+                    comment={comment}
+                    onReload={reload}
+                    onSaved={() => {
+                      setMessage("Comentario actualizado.");
+                      reload();
+                    }}
+                  />
                 ))}
               </ol>
             )}
             <Pagination
               total={data.total}
               offset={offset}
-              onChange={setOffset}
+              onChange={(next) => {
+                setMessage("");
+                setOffset(next);
+              }}
             />
           </>
         )

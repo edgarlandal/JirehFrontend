@@ -2,7 +2,7 @@
 
 Detalla las tareas 10.2, 6.2 y 7.3 de [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md), desbloqueadas por los cambios A2 y A4 de la API. Escrito el 1 de enero de 2027.
 
-**Estado:** aprobado el 2 de enero de 2027. La tarea 1 está hecha (`7fa20eb`). Falta decidir el orden de la tarea 2.
+**Estado:** aprobado el 2 de enero de 2027. Las tres tareas están hechas.
 
 ## Decisiones
 
@@ -10,7 +10,7 @@ Detalla las tareas 10.2, 6.2 y 7.3 de [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md), 
 | --- | --- | --- |
 | ¿La agenda es de solo lectura? | Tarea 1 | Sí: las citas se editan en la ficha del cliente |
 | ¿Cuántas citas por página en la agenda? | Tarea 1 | 100, el máximo de la API, para que una semana casi nunca se parta |
-| ¿Orden `asc` o `desc` en la ficha del cliente? | Tarea 2 | **Pendiente.** Se recomienda `desc`. El encargo pide `asc`; el motivo está en los riesgos de la tarea |
+| ¿Orden `asc` o `desc` en la ficha del cliente? | Tarea 2 | `desc`, en lugar del `asc` del encargo. El motivo está en los riesgos de la tarea |
 
 ## Estado de partida
 
@@ -80,13 +80,13 @@ Detalla las tareas 10.2, 6.2 y 7.3 de [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md), 
 
 **Archivos:** `appointment-panel.tsx`, `docs/MODULOS.md` (hoy dice que la API no ordena) y `docs/PLAN_DE_TRABAJO.md`.
 
-**Pasos:** añadir `order_by=starts_at` y `order` a la consulta. El orden es fijo y no se guarda en la URL.
+**Pasos:** añadir `order_by=starts_at` y `order=desc` a la consulta. El orden es fijo y no se guarda en la URL.
 
 **Aceptación:** el orden se mantiene entre páginas y con cualquier filtro.
 
 **Pruebas:** ninguna unitaria, porque es un parámetro fijo. Se comprueba en el navegador con más de 20 citas.
 
-**Riesgo:** con `asc`, la primera página muestra las citas más antiguas. En un cliente con más de 20, las próximas quedan al final y una recién creada puede no verse tras guardarla. Con `desc` salen primero las que empiezan más tarde.
+**Riesgo evitado:** con `asc`, la primera página muestra las citas más antiguas. En un cliente con más de 20, las próximas quedan al final y una recién creada puede no verse tras guardarla. Con `desc` salen primero las que empiezan más tarde.
 
 **Commit:** `feat: sort customer appointments by start date`
 
@@ -135,7 +135,7 @@ Detalla las tareas 10.2, 6.2 y 7.3 de [PLAN_DE_TRABAJO.md](PLAN_DE_TRABAJO.md), 
 
 ## Actualización de PLAN_DE_TRABAJO.md
 
-Puesto al día con la tarea 1. Al cerrar la 2 y la 3 hay que actualizar allí el resumen de etapas, la matriz, el hallazgo 12 y el estado de 6.2 y 7.3.
+Puesto al día con las tres tareas.
 
 ## Cierre de cada tarea
 

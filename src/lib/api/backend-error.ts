@@ -20,6 +20,7 @@ const knownErrors = new Map<string, { message: string; field?: string; status?: 
   // The API answers 400 here; 401 lets the browser close the session.
   ["User inactive o disabled", { message: "Tu sesión terminó. Vuelve a ingresar.", status: 401 }],
   ["Record was modified", { message: "Otra persona modificó este registro." }],
+  ["Only the author or an administrator can edit it", { message: "Solo el autor o un administrador puede editar este comentario." }],
   ["Email is registerd", { message: "Ese correo ya está registrado.", field: "email" }],
   ["Reactivate the customer before adding resources", { message: "El cliente está archivado. Reactívalo para crear registros." }],
   ["At least one active administrator must remain", { message: "Debe quedar al menos un administrador activo." }],

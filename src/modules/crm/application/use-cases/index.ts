@@ -33,6 +33,7 @@ import { buildUpdateCustomer } from "./update-customer.use-case";
 import { buildUpdateInteraction } from "./update-interaction.use-case";
 import { buildUpdateService } from "./update-service.use-case";
 import { buildUpdateTicket } from "./update-ticket.use-case";
+import { buildUpdateTicketComment } from "./update-ticket-comment.use-case";
 
 export interface CrmRepositories {
   customers: CustomerRepository;
@@ -73,6 +74,7 @@ export function createCrmUseCases(repositories: CrmRepositories) {
     updateTicket: buildUpdateTicket(repositories.tickets),
     listTicketComments: buildListTicketComments(repositories.comments),
     addTicketComment: buildAddTicketComment(repositories.comments),
+    updateTicketComment: buildUpdateTicketComment(repositories.comments),
     listAssignableUsers: buildListAssignableUsers(repositories.users),
   };
 }
