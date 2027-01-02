@@ -20,6 +20,6 @@ export function parseRegistration(value: unknown): RegistrationInput {
   if (password.length < 8 || !/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
     throw new Error("La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula y un número.");
   }
-  if (password.length > 1024) throw new Error("La contraseña no puede superar los 1024 caracteres.");
+  if (password.length > 128) throw new Error("La contraseña no puede superar los 128 caracteres.");
   return { email, firstname, lastname, password };
 }

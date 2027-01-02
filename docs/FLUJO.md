@@ -63,9 +63,10 @@ sequenceDiagram
 
 1. El formulario lee los campos con `form-values.ts` y llama al caso de uso dentro de `run`, de `useMutation`.
 2. `useMutation` ignora un segundo envío mientras el primero sigue pendiente.
-3. El gateway comprueba además que el origen sea el de la aplicación y reenvía el cuerpo. FastAPI valida, autoriza y guarda.
-4. Si sale bien, se muestra la confirmación y se recargan los datos desde la API. Al crear un cliente se abre su ficha.
-5. Si falla, el formulario conserva lo escrito y muestra el error.
+3. Al editar un cliente solo se envían los campos modificados (`changedFields`); sin cambios, no se llama a la API. Así, un responsable ya inactivo no impide corregir otro dato.
+4. El gateway comprueba además que el origen sea el de la aplicación y reenvía el cuerpo. FastAPI valida, autoriza y guarda. Una respuesta sin contenido (204) cuenta como éxito.
+5. Si sale bien, se muestra la confirmación y se recargan los datos desde la API. Al crear un cliente se abre su ficha.
+6. Si falla, el formulario conserva lo escrito y muestra el error.
 
 **Conflicto (409):** en los formularios y cambios de estado que usan `SaveError`, el aviso ofrece «Recargar» y advierte que se perderá lo no guardado. El alta de cliente y los comentarios solo muestran el mensaje.
 
@@ -108,7 +109,7 @@ sequenceDiagram
 | 404 | Ruta fuera del gateway, o registro inexistente o sin acceso | Mensaje de no encontrado |
 | 409 | El registro cambió o su estado no permite la operación | Mensaje y, si aplica, «Recargar» |
 | 422 | Datos rechazados | Pide revisar los campos |
-| 429 | Demasiadas solicitudes | Pide esperar |
+| 429 | Demasiadas solicitudes. El cupo es común a todos si no se configura `TRUSTED_IP_HEADER` ([README](../README.md#límite-de-peticiones-por-persona)) | Pide esperar |
 | 503 | FastAPI falla, no responde o supera 15 segundos | «No pudimos conectar con el servidor…» |
 
 `src/lib/api/backend-error.ts` traduce en el servidor los errores de FastAPI que pasan por el gateway y el registro: el texto original, en inglés, no llega al navegador. Un `detail` desconocido recibe el mensaje general de su código. La respuesta contiene `message` y `fields`, los nombres de los campos por corregir. `useMutation` los expone, `Field` los marca con `invalid` y el foco va al primero.

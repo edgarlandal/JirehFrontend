@@ -20,8 +20,19 @@ La aplicación abre en `http://localhost:3000`. Ingresa con una cuenta activa de
 | --- | --- |
 | `API_BASE_URL` | Dirección de la API. Por defecto, `http://127.0.0.1:8000/api/v1` |
 | `APP_ORIGIN` | Origen público exacto, necesario en producción detrás de un proxy inverso |
+| `TRUSTED_IP_HEADER` | Opcional. Cabecera con la IP del visitante que fija el proxy propio, por ejemplo `x-real-ip` |
 
-Las dos son privadas del servidor: no llevan el prefijo `NEXT_PUBLIC_`.
+Las tres son privadas del servidor: no llevan el prefijo `NEXT_PUBLIC_`.
+
+### Límite de peticiones por persona
+
+La API limita las peticiones por dirección IP. Sin `TRUSTED_IP_HEADER`, no recibe la IP del visitante y todas las personas comparten el mismo cupo. Actívala solo si se cumple todo esto; de lo contrario, cualquiera podría falsificar su IP y evadir el límite:
+
+1. El proxy delante de Next.js **sobrescribe** la cabecera. En Nginx: `proxy_set_header X-Real-IP $remote_addr;`.
+2. Next.js solo es accesible a través de ese proxy.
+3. `FORWARDED_ALLOW_IPS` de la API contiene la dirección de Next.js y, si lo hay, la del proxy que esté delante de la API. Nunca `*`. Si se usan redes en lugar de direcciones, comprueba que la versión de Uvicorn las admita.
+
+El `X-Forwarded-For` que envía el navegador nunca se reenvía.
 
 ## Comandos
 
@@ -40,7 +51,7 @@ npm run test:integration # después de compilar
 
 | Ruta | Contenido |
 | --- | --- |
-| `/login` y `/registro` | Acceso y alta de cuentas. La contraseña requiere 8 caracteres, mayúscula, minúscula y número |
+| `/login` y `/registro` | Acceso y alta de cuentas. La contraseña requiere entre 8 y 128 caracteres, mayúscula, minúscula y número |
 | `/clientes` | Búsqueda, filtro por estado y paginación |
 | `/clientes/nuevo` | Alta de cliente |
 | `/clientes/[id]` | Edición y archivo del cliente; interacciones, citas y tickets |

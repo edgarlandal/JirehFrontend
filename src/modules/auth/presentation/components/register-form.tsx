@@ -64,12 +64,12 @@ export function RegisterForm({ next }: { next: string }) {
           />
         </Field>
         <Field label="Contraseña" invalid={fields.includes("password")}>
+          {/* No maxLength: the browser would silently cut a pasted password. */}
           <PasswordInput
             name="password"
             autoComplete="new-password"
             required
             minLength={8}
-            maxLength={1024}
             aria-describedby="password-requirements"
           />
         </Field>
@@ -77,7 +77,7 @@ export function RegisterForm({ next }: { next: string }) {
           id="password-requirements"
           className="text-xs leading-5 text-muted-foreground"
         >
-          Al menos 8 caracteres, una mayúscula, una minúscula y un número.
+          Entre 8 y 128 caracteres, una mayúscula, una minúscula y un número.
         </p>
         <Button type="submit" className="h-11 w-full">
           {pending ? "Creando cuenta…" : "Crear cuenta"}

@@ -32,6 +32,7 @@ const upstream = createServer(async (request, response) => {
     method: request.method,
     body,
     authorization: request.headers.authorization,
+    forwardedFor: request.headers["x-forwarded-for"],
   };
   const reply = (status, data) => {
     response.writeHead(status, { "Content-Type": "application/json" });
@@ -91,9 +92,7 @@ const upstream = createServer(async (request, response) => {
   return reply(200, { items: [], total: 0, limit: 20, offset: 0 });
 });
 
-before(async () => {
-  upstream.listen(0, "127.0.0.1");
-  await once(upstream, "listening");
+async function startNext(env = {}) {
   next = spawn(
     process.execPath,
     [
@@ -108,6 +107,8 @@ before(async () => {
       env: {
         ...process.env,
         API_BASE_URL: `http://127.0.0.1:${upstream.address().port}/api/v1`,
+        TRUSTED_IP_HEADER: "",
+        ...env,
       },
       windowsHide: true,
       stdio: ["ignore", "pipe", "pipe"],
@@ -127,14 +128,24 @@ before(async () => {
     await new Promise((resolve) => setTimeout(resolve, 200));
   }
   throw new Error(`Next did not start: ${logs}`);
-});
+}
 
-after(async () => {
+async function stopNext() {
   if (next && next.exitCode === null) {
     const exited = once(next, "exit");
     next.kill();
     await exited;
   }
+}
+
+before(async () => {
+  upstream.listen(0, "127.0.0.1");
+  await once(upstream, "listening");
+  await startNext();
+});
+
+after(async () => {
+  await stopNext();
   upstream.closeAllConnections();
   await new Promise((resolve) => upstream.close(resolve));
 });
@@ -378,4 +389,30 @@ test("backend downtime preserves the session during refresh, and logout still cl
   } finally {
     unavailable = false;
   }
+});
+
+// Last on purpose: it restarts Next with the variable set.
+test("the client address only reaches the API from the trusted header", async () => {
+  const forwarded = async (headers) => {
+    await fetch(`${origin}/api/auth/login`, {
+      method: "POST",
+      headers: { Origin: origin, "X-Forwarded-For": "203.0.113.66", ...headers },
+      body: JSON.stringify({ email: user.email, password: "wrong" }),
+    });
+    assert.equal(lastUpstreamRequest.url, "/api/v1/auth/login");
+    return lastUpstreamRequest.forwardedFor;
+  };
+  assert.equal(await forwarded({ "X-Real-IP": "198.51.100.7" }), undefined);
+
+  await stopNext();
+  await startNext({ TRUSTED_IP_HEADER: "x-real-ip" });
+  assert.equal(await forwarded({ "X-Real-IP": "198.51.100.7" }), "198.51.100.7");
+  assert.equal(await forwarded({ "X-Real-IP": "2001:db8::7" }), "2001:db8::7");
+  assert.equal(await forwarded({ "X-Real-IP": "198.51.100.7, 10.0.0.1" }), undefined);
+  assert.equal(await forwarded({}), undefined);
+  const cookies = cookieHeader(await login());
+  await fetch(`${origin}/api/crm/customers`, {
+    headers: { Cookie: cookies, "X-Real-IP": "198.51.100.8" },
+  });
+  assert.equal(lastUpstreamRequest.forwardedFor, "198.51.100.8");
 });

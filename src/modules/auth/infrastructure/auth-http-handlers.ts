@@ -13,7 +13,7 @@ export async function handleLogin(request: Request) {
     return jsonResponse({ message: "Ingresa tu correo y contraseña." }, 400);
   }
   try {
-    const response = await backendFetch("/auth/login", {
+    const response = await backendFetch(request, "/auth/login", {
       method: "POST",
       body: new URLSearchParams({ username: credentials.email.trim().toLowerCase(), password: credentials.password }),
     });
@@ -34,7 +34,7 @@ export async function handleLogout(request: Request) {
   let revoked = true;
   try {
     if (token) {
-      const response = await backendFetch("/auth/logout", {
+      const response = await backendFetch(request, "/auth/logout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: token }),
@@ -51,7 +51,7 @@ export async function handleRefresh(request: Request) {
   const token = (await cookies()).get(REFRESH_COOKIE)?.value;
   if (!token) return jsonResponse({ message: "Tu sesión terminó. Vuelve a ingresar." }, 401);
   try {
-    const response = await backendFetch("/auth/refresh", {
+    const response = await backendFetch(request, "/auth/refresh", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ refresh_token: token }),
@@ -79,7 +79,7 @@ export async function handleRegistration(request: Request) {
     return jsonResponse({ message: error instanceof Error ? error.message : "Revisa los datos del formulario." }, 422);
   }
   try {
-    const response = await backendFetch("/auth/register", {
+    const response = await backendFetch(request, "/auth/register", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(input),
@@ -92,11 +92,11 @@ export async function handleRegistration(request: Request) {
   } catch { return unavailableResponse(); }
 }
 
-export async function handleSession() {
+export async function handleSession(request: Request) {
   const token = (await cookies()).get(ACCESS_COOKIE)?.value;
   if (!token) return jsonResponse({ message: "Inicia sesión para continuar." }, 401);
   try {
-    const response = await backendFetch("/users/me", { headers: { Authorization: `Bearer ${token}` } });
+    const response = await backendFetch(request, "/users/me", { headers: { Authorization: `Bearer ${token}` } });
     if (!response.ok) return jsonResponse({ message: "No pudimos verificar tu sesión." }, response.status === 400 ? 401 : response.status);
     return jsonResponse(await response.json());
   } catch { return unavailableResponse(); }

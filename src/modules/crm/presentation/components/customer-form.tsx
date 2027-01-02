@@ -43,7 +43,7 @@ export function CustomerForm({
       if (user.role === "admin")
         data.assigned_to_id = textValue(form, "assigned_to_id") || null;
       if (customer) {
-        await crm.updateCustomer(customer.id, data);
+        await crm.updateCustomer(customer, data);
         onSaved?.();
       } else {
         const created = await crm.createCustomer(data);
